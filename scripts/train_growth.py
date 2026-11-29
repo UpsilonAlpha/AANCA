@@ -75,6 +75,7 @@ from aanca.growth import (
     GrowthPoolEntry,
     growth_objective,
 )
+from aanca.history import json_safe
 from aanca.model import AANCARule
 from aanca.rollout import RolloutConfig
 
@@ -1650,8 +1651,11 @@ def main() -> int:
             # segment extends the curve instead of starting it again.
             history.append({"update": update, **scores})
             try:
+                # ``json_safe``, not a bare dump: a non-finite score becomes a
+                # bare ``NaN`` token, which is not valid JSON, and a strict
+                # reader then refuses the whole curve over one absent number.
                 history_path.write_text(
-                    json.dumps(history, indent=1), encoding="utf-8"
+                    json.dumps(json_safe(history), indent=1), encoding="utf-8"
                 )
             except OSError as problem:
                 # A failed write must not kill a run that is otherwise fine:

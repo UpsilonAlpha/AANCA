@@ -6,6 +6,130 @@ journal is `docs/JOURNAL.md`; the claims and their evidence are one note each in
 
 ---
 
+## 0-defects. 2026-11-30: two deferred defects, and reading the code moved both of them -- one is smaller than recorded and the other is behind the digest pin
+
+Both had been deferred twice on the strength of a note rather than the file.
+**Reading the file changed what each one is**, which is recorded here because
+the notes that sent me looking were mine and were wrong in load-bearing ways.
+
+### The exit-code contract: ONE trainer breaks it, not two, and it is a pinned one
+
+`scripts/bunya_train.slurm` resubmits a segment **if and only if the trainer
+exits 64**. 0 means finished. So a trainer that stops on its time budget and
+returns 0 ends its own chain silently, truncated, with the `.out` reading
+`train exit : 0`.
+
+    train_conditioned.py   64 on time, 0 on stop file     correct
+    train_denoise.py       64 on time, 0 on stop file     correct
+    train.py               64 on either                   correct, see below
+    train_growth.py        64 on either                   correct, see below
+    train_hole.py          64 on either                   correct, see below
+    train_egnca.py         0 on BOTH                      BROKEN
+
+**`train_growth.py` was recorded as broken and is not.** It returns
+`ckpt.UNFINISHED`, which is 64. So did `train_denoise.py`, also recorded as
+needing a fix. The defect is `train_egnca.py` alone.
+
+**And `64` on the stop file is not a second defect**, which was my next guess
+and also wrong. `scripts/bunya_train.slurm:202` re-checks `runs/$TAG/STOP`
+*after* seeing 64 and declines to resubmit when it exists. Two designs, both
+sound: the denoiser decides in Python, the growth chain decides in the shell.
+The shell path has been bitten once and repaired -- `--section=g15_both` left
+`TAG` at its fallback, the stop file was sought in the wrong directory, and a
+deliberately stopped run was resubmitted -- and it now reads both `--tag` and
+`--section` in both spellings and refuses to resubmit with no tag at all,
+failing **closed**.
+
+### Why `train_egnca.py` is NOT being fixed, and what replaces the fix
+
+`tests/test_conditioned.py::test_the_four_protected_files_are_unchanged` pins
+SHA-256 digests over newline-normalised text for exactly four files:
+`scripts/train_denoise.py`, `scripts/train_egnca.py`, `src/aanca/egnca.py`,
+`configs/egnca.toml`. They are **quoted results**, and the digest is what makes
+"the port's numbers came from this file" checkable rather than asserted.
+
+Editing it would trade that for a defect **that cannot fire on how this project
+submits**. `scripts/bunya_submit.sh` defaults to `AANCA_WALL=24:00:00` and every
+arm has finished inside one segment with hours spare -- the fold-class arm took
+`01:57:08` of its 24 h. A segment that never runs out of time never reaches the
+broken return.
+
+So the fix is an operational rule, registered at
+`docs/claims/the-chain-resubmits-only-on-64-and-one-trainer-returns-0-but-it-is-the-pinned-one.md`:
+
+**A port arm (`AANCA_ENTRY=scripts/train_egnca.py`) must be submitted with a
+wall time covering the whole run in ONE segment, because its chain will not
+resubmit.** That bears on exactly one piece of pending work -- a second seed for
+the port, which no arm in this project has yet had.
+
+The alternative was to move the decision into `scripts/bunya_train.slurm`, which
+is **not** pinned, comparing the last `update` in `history.json` against the
+configured `updates`. Rejected and recorded so it is not relitigated: the shell
+would have to parse a config section to learn `updates`, and a chain that
+second-guesses the exit code destroys the thing that makes 64 mean anything.
+
+### The bare `NaN`: real, and it fires on exactly the arms that matter
+
+`json.dumps` emits a bare `NaN` token for a non-finite float. That is not valid
+JSON, so a strict reader refuses the **whole file**. Only
+`scripts/train_conditioned.py` gets it right, via a recursive `json_safe` that
+writes `null` -- the honest encoding of a quantity that does not exist, and one
+that round-trips.
+
+Over the 30 local `runs/*/history.json`, **one** carries bare `NaN`:
+`runs/mvp/history.json`, 2 tokens, both `rmsd_fit_context`. That key is `nan`
+precisely when `context_fraction = 0.0` -- **option 2's setting and the
+conditioned arm's** -- so the defect is rare in the file count and lands on the
+arms the project is actually arguing about. That is the case for fixing it
+structurally instead of leaving it to whether a metric happens to be finite.
+
+Affected writers: `train.py:672` and `train_growth.py:1654`, both fixable, plus
+`train_denoise.py:1264` and `train_egnca.py:755`, both **behind the pin and left
+alone**. Existing files under `runs/` are **not** rewritten: readers cope --
+`scripts/cond_readouts.py` repairs bare `NaN` and counts the repair as a
+reportable regression -- and silently editing a recorded run is worse than the
+defect it hides.
+
+### The fix: one shared encoder, and a test that evaluates the trainers' own write
+
+`json_safe` moved out of `scripts/train_conditioned.py` into a new stdlib-only
+`src/aanca/history.py`. Not into `checkpoint.py`, which was the near miss and is
+rejected for a reason worth keeping: `history.json` is **not** a checkpoint --
+rewritten whole, never restored, no part of resume -- and `checkpoint.py`
+imports torch, which would put a stdlib JSON concern behind a torch import
+against the data layer's documented torch-free intent.
+
+`train.py`, `train_growth.py` and `train_conditioned.py` all route through it;
+`train_conditioned.json_safe` stays resolvable as a re-export, because
+`tests/test_conditioned.py` calls it by that name.
+
+**`tests/test_history.py` is the part that would catch a regression.** Checking
+the helper is cheap and checks nothing: the bug was always a trainer that could
+have called it and did not. So the test lifts each trainer's history-write
+expression out of its source with `ast` -- the single `write_text` whose
+argument subtree contains a `dumps` -- and **evaluates that expression** against
+a row carrying `nan`, `+inf`, `-inf`, a nested count and a `nan` inside a
+per-sample list. It then asserts no `NaN`/`Infinity` token survives, plain
+`json.loads` parses it, nothing non-finite is left, and **`87.4` beside them is
+still there** -- so blanket erasure fails the test as surely as no fix at all.
+A trainer that imports the helper and forgets to call it fails. The two pinned
+trainers are excluded by name, with the reason in the file.
+
+### A THIRD defect, found in passing and NOT fixed
+
+`train_growth.py` wraps its history write in `try/except OSError` and prints a
+warning, on the stated grounds that *a failed write must not kill a run that is
+otherwise fine*. **`train.py`'s `write_history()` has no such guard at any of
+its six call sites**, so an `OSError` there takes the whole run down. That is
+not hypothetical on Bunya: the user scratch quota is the reason samples go to
+one compact `.npz`, with ~313k inodes free when that was measured.
+
+Left alone deliberately -- it is a third defect and the brief named two, and
+adding error handling to a trainer is a behaviour change that should be decided
+rather than slipped in. Recorded here so it is a decision and not an oversight.
+
+---
+
 ## 0-nolabel. 2026-11-27: the control that attributes the new fixed point is running as job 33876874, and it already shows readout 0b has a THIRD state
 
 **Ulban chose the `nolabel` control over going straight to the emitted-chemical

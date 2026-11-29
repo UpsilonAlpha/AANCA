@@ -52,6 +52,7 @@ import torch
 from aanca import checkpoint as ckpt
 from aanca.data import RepackingDataset, read_manifest
 from aanca.evaluate import build_eval_set, evaluate
+from aanca.history import json_safe
 from aanca.model import AANCARule
 from aanca.rollout import RolloutConfig, SamplePool, training_objective
 from aanca.schedule import learning_rate
@@ -668,14 +669,19 @@ def main() -> int:
         return elapsed_before + segment_seconds()
 
     def write_history() -> None:
+        # ``json_safe``, not a bare dump: a non-finite metric becomes a bare
+        # ``NaN`` token, which is not valid JSON, and a strict reader then
+        # refuses the whole curve rather than the one absent number.
         (out_dir / "history.json").write_text(
             json.dumps(
-                {
-                    "args": vars(args),
-                    "init_from": init_record,
-                    "input_mae": baseline_input_mae,
-                    "history": history,
-                },
+                json_safe(
+                    {
+                        "args": vars(args),
+                        "init_from": init_record,
+                        "input_mae": baseline_input_mae,
+                        "history": history,
+                    }
+                ),
                 indent=2,
             ),
             encoding="utf-8",

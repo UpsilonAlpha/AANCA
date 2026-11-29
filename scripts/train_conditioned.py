@@ -117,7 +117,6 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
-import math
 import random
 import sys
 import time
@@ -147,6 +146,7 @@ from aanca.conditioned import (  # noqa: E402
 from aanca.data import RepackingDataset, read_manifest  # noqa: E402
 from aanca.egnca import ACTIVATIONS, NORM_TYPES, EGNCAPoolEntry  # noqa: E402
 from aanca.egnca import ca_positions  # noqa: E402
+from aanca.history import json_safe  # noqa: E402,F401
 
 
 def _module(name: str):
@@ -687,24 +687,14 @@ def objective_kwargs(args) -> dict:
 KEYS = denoise.KEYS
 
 
-def json_safe(value):
-    """Every non-finite float replaced by ``None``, recursively.
-
-    **``scripts/train_denoise.py``'s one reproduced bug, not reproduced.** It
-    dumps ``rmsd_fit_context`` -- which is ``nan`` for every sample at
-    ``context_fraction = 0.0``, so every row of its ``history.json`` -- straight
-    through ``json.dumps``, which emits a bare ``NaN`` token. That is not valid
-    JSON by the spec and a strict parser refuses the whole file, which is how a
-    reader of that history broke. ``null`` is the honest encoding of a quantity
-    that does not exist, and it round-trips.
-    """
-    if isinstance(value, float):
-        return None if not math.isfinite(value) else value
-    if isinstance(value, dict):
-        return {key: json_safe(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [json_safe(item) for item in value]
-    return value
+#: **``scripts/train_denoise.py``'s one reproduced bug, not reproduced.** It
+#: dumps ``rmsd_fit_context`` -- which is ``nan`` for every sample at
+#: ``context_fraction = 0.0``, so every row of its ``history.json`` -- straight
+#: through ``json.dumps``, which emits a bare ``NaN`` token. The helper that
+#: avoids that now lives in :mod:`aanca.history`, because three trainers need
+#: it and a copy per trainer is three places for it to go missing from; it is
+#: imported above and re-exported here under its original name.
+#: :func:`aanca.history.json_safe` carries the reasoning.
 
 
 def score(rule, dataset, indices, args, labels: LabelCache, seed: int = 0) -> dict:
