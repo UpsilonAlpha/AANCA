@@ -6,6 +6,79 @@ journal is `docs/JOURNAL.md`; the claims and their evidence are one note each in
 
 ---
 
+## 0-backbone. 2026-11-30: the generation arm was a null arm, because nothing in its input differs between targets
+
+Ulban: *"diffusion also morphs residues into a protein structure... AANCAs and
+diffusion are fundamentally related in that way. All we need is the information
+that needs to be provided to the AANCA via message passing or
+morphogens/forcefields, and how information is structured."* That is the right
+question, and reading the code answered it unexpectedly: **the information is
+not thin, it is absent.**
+
+### What reached the rule in job 33794584
+
+`scripts/train_denoise.py` builds `h` at lines 340 and 463 from
+`rule.initial_hidden(...)`, which returns **all ones** (`egnca.py:312`), and
+never constructs an `edge_attr`. Per target, over 400 targets:
+
+    node features      all ones -- identical for every residue of every protein
+    edge features      NONE. phi_m sees one scalar per edge, the squared
+                       distance. A peptide-bonded pair and a spatial pair at
+                       the same distance are the SAME INPUT.
+    per-target signal  chain length, and nothing else
+
+Two proteins of the same length posed that rule the same problem. A shared rule
+with one input and 400 required outputs can only reach the conditional mean.
+
+### Which is exactly what the 20,000 updates produced
+
+**5.1 of the 6.1 A fall is a one-parameter radial rescale** that
+`denoise_floor.py` reaches with no weights at all; 1.1 A is the angular content
+of the whole run; the held-out series is flat after update 250 (block means
+8.961-9.231); P-SEA reads helix 0.0000 / strand 0.0000 / coil 1.0000. And the
+bond failure -- every virtual bond outside 3.80 +/- 0.10 A, outlier fraction
+1.0000 -- is not only a missing restraint: with no edge feature marking the
+bond, *"i and i+1 sit at 3.8 A"* is **not representable** as a function of
+anything the rule can see.
+
+**So registered condition one of option 2 was met by a null arm.** It does not
+show the rule would succeed with the information; it shows the refutation is of
+that arm rather than of a local rule with an attractor
+([[the-generation-arm-received-no-information-that-differs-between-targets]]).
+
+### And the sentence that was blocking the fix is wrong
+
+`a-local-rule-with-an-attractor...` said *"the obvious patch of supplying
+identity as the extra address has been tried and hurt."* Both notes it cites are
+about identity as a supervised **output**: a gradient ratio on a shared trunk
+(2,350x), and arms at `identity_weight = 93.7` whose identity *loss term* breaks
+bond geometry while `g6_noid` holds bond flat. **Residue identity as a node
+feature has never been given to any arm in this project.** Corrected in both
+notes.
+
+### The two pieces of information, and why these two
+
+Both are functions of the **primary sequence**, so neither is a native-structure
+ceiling -- which is the test that disqualified 2.528 A:
+
+  1. **Residue identity on nodes**, as a learned embedding into `h`'s init
+     rather than the all-ones constant. This is what makes target A a different
+     problem from target B, and it is RFD4's conditioning minus global
+     attention.
+  2. **Sequence separation on edges**, via the `edge_attr` the rule already
+     accepts and no trainer populates: a bonded flag plus an encoding of
+     |i-j|. `torch_graph.select_neighbours` already FORCES i,i+1 into the
+     candidate set (`include_sequence_neighbours = True`, torch_graph.py:502),
+     so the bonded pairs are present as edges -- the rule simply cannot tell
+     them apart.
+
+**Morphogens stay third and are not in this change.** The measurements say why:
+the terminus field degenerates to 0.87-1.00 correlation with the spatial axis on
+torsion-walk starts, and at lambda 0.30 the diffused field decays to a one-hop
+indicator the message passing already supplies.
+
+---
+
 ## 0-refactor. 2026-11-30: the argmap now says the thesis is a local ENERGY, and reading the code moved three load-bearing facts
 
 Ulban restated the thesis and the map was refactored to it. **No code changed
