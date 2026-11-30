@@ -6,6 +6,94 @@ journal is `docs/JOURNAL.md`; the claims and their evidence are one note each in
 
 ---
 
+## 0-refactor. 2026-11-30: the argmap now says the thesis is a local ENERGY, and reading the code moved three load-bearing facts
+
+Ulban restated the thesis and the map was refactored to it. **No code changed
+and no arm ran**; everything below came out of reading files, and all of it is
+in `docs/claims/`.
+
+### The thesis, in his words
+
+SOTA cofolding diffusion models (RFD4-Proteina) build the whole protein at once
+and are hard to interpret. Replace that global algorithm with a **local rule**
+that yields the same global trajectory, and the model becomes interpretable.
+Read the rule as a statistical potential, after ProteinEBM's move of treating a
+learned generative solution as an energy -- which supplies a **local energy to
+use as the loss**. The target is **several fixed targets that regrow, under one
+rule**, because one physics folds every protein, as an MLIP fit to MD does.
+
+**ProteinEBM is inspiration, not dependency** -- "we don't need to use it unless
+the energy is helpful." The energy is ours, read off our own rule.
+
+### Three facts found by reading, each one line of code
+
+**1. The 2.528 A port never sees the sequence.** `initial_hidden` is all ones,
+`grep edge_attr scripts/train_egnca.py` returns nothing, and `native_edges`
+builds a kNN graph on the **native coordinates**. Its only protein-specific
+input is the contact graph, which under-determines the chemistry and
+over-determines the geometry -- the grounded graph is generically globally
+rigid by construction. **So it is distance geometry, not folding, and it falls
+under the thesis's own exclusion clause**: an arm that reads the contact graph
+"can never report anything about interactions, because they were an input."
+The project's best number is on an arm the thesis excludes.
+
+**2. It is not the published setup either, in the opposite direction.**
+`configs/egnca.toml` sets `structures = 400` and the trainer samples a different
+protein every update, against Gala's `FixedTargetGAE` -- one rule per target. So
+leg 2 was harder than published on one axis and easier than the thesis on
+another, and the first bucket's conclusion about "departures from the published
+method" is no longer licensed.
+
+**3. The live objective is two distance weights and nothing else.**
+`total = pairwise_weight * anchor + pairwise_window_weight * window`. No bond
+term, no clash term -- `peptide_bond_restraint` exists but reaches the growth
+objective only. Each residue gets `R - 1` constraints of which two are peptide
+bonds, so the bond carries under 2 % of its gradient. **Bond outliers at 1.0000
+is the predicted behaviour of this loss, not a failure of the rule** -- and the
+port reaches 2.528 A on CA geometry with the same loss and no bond term, so a
+bonded term "is a hack for AANCAs that aren't learning" and is not being added.
+
+### One retraction and one demotion
+
+**Retracted**: §0-nolabelfin read the clash rate as "the one axis the label
+moved, and it moved it the wrong way." Clash is not held by the objective, so
+that is drift in a free coordinate. The bond-outlier and CA-CA rows of Bucket 2
+go the same way. The readout-0a zero, 0b absent, and 12 of 15 all stand.
+
+**Demoted**: the emitted-chemical morphogen is no longer the candidate answer to
+H-address. The address requirement is created by regressing coordinates onto one
+native structure -- supplying a residue with a coordinate is the one thing
+physics never does -- so the morphogen is a mechanism to try *after* the
+supervision is fixed. It also carries two integration costs found by reading:
+the terminus coordinate degenerates into `decay ** index` on an unfolded start
+(control 0.87-1.00), and `field_gradient` needs an N-CA-C frame the CA-only rule
+does not have.
+
+### The new claim, and the arm it registers
+
+`the-address-requirement-is-made-by-the-coordinate-loss-and-a-local-energy-removes-it`,
+filed `open`. The rule already emits a per-residue displacement, which is the
+shape of a score; the denoise arm already corrupts at a known `sigma`; the only
+thing in the way is the regression target. Replacing distance-to-native with a
+local score makes the supervision transferable, makes the rule `grad E` so the
+potential is the weights, and produces a distribution rather than a point --
+which answers the standing objection that the current objective suppresses the
+ensemble the Potts programme needs.
+
+**Registered cost, before anything runs**: `rmsd_dmg` against a single native
+stops being the training objective, so every comparator in the record -- 16.28
+/ 10.05 / 8.10 / 2.528 -- is off this arm's scale. It starts a new baseline.
+
+**The arm**: residue identity in the node features, `native_edges = false`,
+regeneration task kept, local score target. Report the regrowth spread as well
+as the mean, and test the displacement field for curl -- if it is not a
+gradient, the rule is not an energy whatever the geometry does.
+
+Argmap: 106 nodes, **4 findings / 18 notes**, unchanged; no broken wikilinks, no
+orphans.
+
+---
+
 ## 0-nolabelfin. 2026-11-30: the fixed point is there WITHOUT the label, so the fold class did not buy it -- and the one axis the label moved, it moved the wrong way
 
 **Job 33876874 finished clean**: `COMPLETED`, exit `0:0`, `01:57:33` on

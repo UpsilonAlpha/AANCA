@@ -154,6 +154,37 @@ spatial edge between the ends breaks it.
   * **Nothing has trained.** `morphogen = false` in every arm, and
     `terminus_source` defaults off, so every number above is a probe.
 
+## DEMOTED 30 Nov: a mechanism, not the answer
+
+This claim was the leading candidate for the H-address problem. **It is not,
+after 30 Nov**, because the address problem was relocated rather than solved:
+[[the-address-requirement-is-made-by-the-coordinate-loss-and-a-local-energy-removes-it]]
+argues that the requirement is created by regressing coordinates to one native
+structure, and that supplying a residue with a coordinate -- a fold label, a
+contact graph, or this field -- is the one thing a physical rule never does.
+
+What survives, and it is not small. The mechanism is measured in isolation
+three times over: a residue can follow the gradient at cosine 0.96 against 0.71
+for a rule left to infer it ([[a-residue-can-follow-the-morphogen-gradient]]),
+the terminus log-ratio tracks the spatial body coordinate at -0.92 to -1.00
+against -0.19 for the residue index, and the degradation constant is set from
+the graph's measured three-hop diameter. **None of it has ever run inside a
+training arm** -- `morphogen = false` in every arm -- and the one morphogen that
+did train was the retired chain-transported design, which was convicted of
+being a positional encoding
+([[the-chain-transported-morphogen-is-a-positional-encoding]]).
+
+So the honest standing is: a built, probed, untrained mechanism, worth trying
+*after* the supervision is right rather than as a substitute for fixing it. Two
+integration costs are also now on the record, and both were found by reading
+rather than by running. The terminus coordinate degenerates into `decay ** index`
+on an unfolded start -- the control only drops from 1.00 to 0.87 -- so it is
+informative once a structure is partly folded and not before, which points it
+at the regeneration task rather than denoising from noise. And `field_gradient`
+expresses its vector in the residue's own N-CA-C frame, which the CA-only rule
+that reaches 2.528 A does not have.
+
+
 ## Supports
 - [[a-local-per-residue-rule-can-build-a-protein-backbone]]
 - [[a-local-rule-can-regenerate-a-damaged-region-from-its-surviving-context]]

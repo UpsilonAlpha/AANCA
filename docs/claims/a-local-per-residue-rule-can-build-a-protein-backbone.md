@@ -191,6 +191,74 @@ what it computes is global. `docs/PLAN_V1.md` already concedes the weaker form
 of the result: *"a rule landing close to a globally attentive diffusion model is
 already the interesting result."*
 
+## REFACTORED 30 Nov: what the thesis is now, and the one sentence above that is obsolete
+
+Ulban restated the thesis on 30 Nov and it is narrower and more concrete than
+anything above. Recorded in his terms first:
+
+**State-of-the-art cofolding diffusion models -- RFD4-Proteina and its
+relatives -- create the whole protein at once, in a way that is hard to
+interpret. Replacing that global algorithm with a local rule capable of
+producing the same global trajectory makes the model interpretable. The rule
+is read as a statistical potential, after ProteinEBM's move of treating a
+learned generative solution as an energy -- which gives a local energy to use
+as the loss for a local rule.**
+
+Three things that changes about the text above.
+
+**1. "No run has produced a backbone measurably closer to its native than the
+conformation it started from" is no longer true.** The port moved a damaged
+window from 10.68 A to **2.528 A** on the comparator pool, 8.15 A against its
+own start, with 5,328 parameters
+([[the-port-must-reproduce-the-published-result-on-point-clouds-before-it-is-run-on-proteins]]).
+The sentence was written when four arms had ended at their own baselines and it
+should be read as historical.
+
+**The thesis is nonetheless still `unsupported`, for a reason the old sentence
+was not tracking.** That run is given the native contact graph and never the
+sequence, so it is distance geometry rather than folding, and it falls under
+*this note's own exclusion clause* two sections above -- an arm that reads the
+contact graph "can never report anything about interactions, because they were
+an input"
+([[the-port-is-given-the-contact-graph-and-never-the-sequence-so-it-solves-distance-geometry]]).
+So the project's best number is on an arm the thesis excludes by construction,
+and the joint setting -- sequence conditioned, no contact graph supplied, one
+rule over several targets -- has still never been run.
+
+**2. The interpretability argument should quote 5,328, not 229,588.** The
+larger figure is the growth rule. The thing that now works is a 5,328-parameter
+one-hop rule, which is three orders of magnitude below a pairformer rather than
+two, so the ablate-it-channel-by-channel claim is stronger than this note
+states it.
+
+**3. The removals table gains a row, and it is the active one.** The rows above
+say what an AANCA does *not* have that a diffusion model does. The 30 Nov
+framing adds what it has instead:
+
+    diffusion                             this rule, under the 30 Nov framing
+    -----------------------------------   ----------------------------------
+    the score is learned implicitly,      the rule IS the local energy
+    read out of a noise-conditioned       gradient, with no noise input, so
+    network                               the potential is the weights
+    the trajectory is a schedule          the trajectory is the dynamics, and
+    being executed                        it is the interpretable object
+
+The loss follows from that and is the live question:
+[[the-address-requirement-is-made-by-the-coordinate-loss-and-a-local-energy-removes-it]]
+argues that every arm so far has trained on coordinate regression against one
+native structure, that this is what creates the address problem, and that a
+local energy objective removes it. **ProteinEBM is the inspiration and not a
+dependency** -- Ulban, 30 Nov: *"It's proteinEBM inspired, we don't need to use
+it unless the energy is helpful."* The energy is ours, read off our own rule.
+
+**And "several fixed targets, one rule" settles a question this note left
+open.** Growing NCA trains one rule per image and Gala's trainer is
+`FixedTargetGAE`, one rule per point cloud. The thesis deliberately wants
+neither: one rule over many targets, each of which it can recapitulate and
+regrow. The many-target axis is therefore correct and the missing input is the
+sequence, not the target count.
+
+
 ## Supported by
 - [[a-local-rule-can-regenerate-a-damaged-region-from-its-surviving-context]]
 

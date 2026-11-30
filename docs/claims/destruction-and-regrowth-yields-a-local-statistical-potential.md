@@ -190,6 +190,35 @@ Boltzmann reweighting of the ensemble at a sigma matched to our displacement --
 which is the one way to put a temperature on this without training against it
 ([[proteinebm-should-be-reused-here]]).
 
+## 30 Nov: the strongest objection in this note has a candidate answer
+
+The objection above -- *"a statistical potential needs a distribution, and this
+rule is trained to produce a point... the better the arm gets at `rmsd_dmg`, the
+less of a distribution there is to take the log of"* -- is answered, in
+principle, by changing the objective rather than the protocol.
+
+If the rule is trained as a **local energy** rather than as a regression onto
+one native structure, its output is a distribution by construction and the
+potential is the weights, not something fitted post hoc to a sampled ensemble
+([[the-address-requirement-is-made-by-the-coordinate-loss-and-a-local-energy-removes-it]]).
+That changes the chain this note lays out. `pool -> persistence ->
+distribution -> potential` has four links because the distribution has to be
+manufactured by sampling a point-estimator; under a local energy, links 2 and 3
+collapse into the training objective and what remains to check is whether the
+learned displacement field is actually a gradient.
+
+**It does not retire the Potts programme.** `h_i` and `J_ij` over discrete
+basins is still the interpretable summary, and `potts.py` still fits it -- the
+difference is that the ensemble it is fitted to would come from a model that
+represents one, rather than from repeated optimisation of a model that does not.
+
+**And it does not retire persistence.** The reason given at the end of this
+note is independent of the potential programme and is unaffected: every number
+this project reports is read at step 120, so if the rule does not hold its
+structure, every `settled` value is a snapshot of a transient -- the 2.528 A
+included.
+
+
 ## Supports
 - [[a-local-per-residue-rule-can-build-a-protein-backbone]]
 

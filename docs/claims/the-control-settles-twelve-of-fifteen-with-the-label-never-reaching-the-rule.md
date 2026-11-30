@@ -63,6 +63,22 @@ way**: the control sits at 0.0117, on top of the MVP's 0.0111, while the
 conditioned arm sits at 0.0183. One seed, so that is a direction and not a
 size.
 
+## RETRACTED 30 Nov: the clash reading
+
+The section above calls the clash rate "the one axis the label moved, and it
+moved it the wrong way", at 0.0117 for the control against 0.0183 for the
+conditioned arm. **Withdraw that.** The objective these arms train on is
+`pairwise_weight * anchor + pairwise_window_weight * window` and nothing else,
+so clash is not a held quantity in any of them
+([[the-live-objective-carries-no-bond-and-no-clash-term]]). A difference between
+arms on an unconstrained coordinate is drift, not a direction, and the same
+applies to the bond-outlier and CA-CA rows of the Bucket 2 table.
+
+Everything else in this note stands: the exact zero at readout 0a, 0b absent
+rather than flat, and 12 of 15 at the registered threshold are all measurements
+of quantities the arm was built to read.
+
+
 ## supports
 
 - [[the-constant-edge-feature-and-not-the-fold-class-is-what-gave-the-map-a-fixed-point]]

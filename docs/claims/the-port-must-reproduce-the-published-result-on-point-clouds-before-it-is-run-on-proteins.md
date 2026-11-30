@@ -310,5 +310,32 @@ as reopening it.
 
 **It is one arm.** If it fails, the answer is not a second port.
 
+## AMENDED 30 Nov: leg 2 as run was neither the published task nor folding
+
+The waiver above -- "leg 2 passed on the comparator pool, so the torus is not
+owed" -- rests on the run having reproduced the published result. Read against
+the code on 30 Nov, it did not, in two opposite directions at once
+([[the-port-is-given-the-contact-graph-and-never-the-sequence-so-it-solves-distance-geometry]]).
+
+**Harder than published along one axis.** `configs/egnca.toml` sets
+`structures = 400` and `train_egnca.py:638` samples a different protein every
+update, against Gala's `FixedTargetGAE` -- one rule per target. So 2.528 A is
+one rule over 384 structures, which is a stronger result than the published
+one, not a replication of it.
+
+**Easier than the thesis along another.** `initial_hidden` is all ones, no
+`edge_attr` is passed, and `native_edges` supplies a kNN graph over the native
+coordinates. The rule never learns which protein it is building, because the
+contact graph nearly determines the coordinates on its own.
+
+**What that does to the waiver.** It stands, for the reason it was written: the
+point-cloud leg was registered as the response to a *failure*, and the port did
+not fail. What it no longer licenses is the sentence this note quotes as the
+first bucket's conclusion -- that the project's negative results "were about its
+departures from the published method, not about neural cellular automata on
+proteins." That comparison needs an arm in the same information regime as the
+arms it is comparing against, and this one is not.
+
+
 ## Supports
 - [[the-task-is-to-realise-coordinates-for-a-given-contact-graph]]

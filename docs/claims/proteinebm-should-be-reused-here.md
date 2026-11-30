@@ -135,6 +135,26 @@ ablations tell you about proteins.
      any signal beyond their geometric spread.
   3. Only then consider (b), and only with EBM-DDG's decomposition.
 
+## DECIDED 30 Nov: inspiration, not dependency
+
+Ulban: *"It's proteinEBM inspired, we don't need to use it unless the energy is
+helpful."*
+
+So the question above resolves to **weights no, scorer only if it earns its
+place, loss no** -- and the third is now settled rather than argued. The energy
+the project trains against is its own rule's
+([[the-address-requirement-is-made-by-the-coordinate-loss-and-a-local-energy-removes-it]]),
+which is ProteinEBM's *move* -- read a learned generative solution as a
+statistical potential -- applied to our model rather than its weights. That
+takes option (c) off the table for the reason this note already gave, and it
+removes the dependency the three "what would answer this" steps below assume:
+none of them gates the local-energy arm.
+
+The scorer role survives unchanged and is now optional: Boltzmann reweighting
+of a regrowth ensemble at a sigma matched to our displacement, if and when an
+ensemble exists to reweight.
+
+
 ## Supports
 - [[regrowth-dispersion-measures-conformational-freedom]]
 
