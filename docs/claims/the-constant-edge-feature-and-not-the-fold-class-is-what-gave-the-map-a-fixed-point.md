@@ -1,8 +1,8 @@
 ---
 type: claim
 status: open
-sources: []
-checked: []
+sources: [33876874, 33834699]
+checked: [33876874, 33834699]
 ---
 
 # The constant edge feature, not the fold class, is what gave the unconditional map a fixed point
@@ -12,6 +12,73 @@ is binding.** The arm is `configs/conditioned.toml` `[nolabel]`, which differs
 from the measured `[cond]` arm by **exactly one key**, `label_dropout = 1.0`.
 Nothing else is written, no code changes, `tag = section` so it lands in
 `runs/nolabel`.
+
+## SUPPORTED, 30 Nov, job 33876874 -- and it landed EXACTLY on the registered threshold
+
+`COMPLETED`, exit `0:0`, `01:57:33` on bun159, within 25 s of the conditioned
+arm's `01:57:08` on the same node. 20,000 of 20,000. `sigma` **8.8985** and
+`start_rmsd` **15.2051**, single-valued, so **three** arms are now paired
+crop-for-crop and every comparison below is exact.
+
+### Both pre-registered predictions came back exactly as written
+
+**Prediction 1 holds.** Readout 0a: mean **0.0000 A**, min 0.0000, max 0.0000,
+over 12 pairs -- and the alpha-vs-beta subset `nan` over **0** pairs, which is
+the amendment's consequence. No leak in the dropout path. 0b reads `nan`, n
+0/0, **ABSENT**. Readout 5 is a single row, `unconditional -> irregular 8`.
+
+**Prediction 2 holds, at the boundary and not past it.** At the registered 0.1
+A/step and 500-step cap, on the unconditional row:
+
+    nolabel   n 15  diverged 0  converged 12      last_move median 0.0954
+    cond      n 15  diverged 0  converged 14      last_move median 0.0969
+    MVP       n 15  diverged 0  converged  2      last_move median 0.5379
+
+**12 of 15 is the registered threshold itself (`>= 12` supports).** The three
+failures are 3V69 at 0.1420, 2PT6 at 0.1636 and 1A0U at 0.4234; the twelve
+settle between 249 and 500 steps. The median per-step displacement is
+**0.0954 against cond's 0.0969** -- a 1.5 % difference, far inside what 15
+crops at one seed can resolve, and **5.6x below the MVP's**.
+
+So the fixed point is there **without the label**, and the title is supported:
+whatever damped the map, it was not the fold class.
+
+### The label did not help anywhere, and on one axis it HURT
+
+    axis                 MVP       cond      nolabel    natural
+    rmsd (10-block mean) 9.157     9.045     8.978      --
+    margin over oracle   1.1       1.16      1.224      --
+    fixed points         2/15      14/15     12/15      --
+    CA-CA mean           11.565    10.799    10.286     3.8027
+    bond outliers        1.0000    0.9951    1.0000     0.0087
+    clash rate           0.0111    0.0183    0.0117     0.0001
+    pairwise TM          --        0.4413    0.5101     --
+
+`denoise_floor.py` returns start 15.300 / centroid 11.194 / `oracle_scale`
+**10.202** for the third time running, which is correct and is the point: it
+loads no weights and `sigma` is identical, so one floor serves all three arms.
+
+**The ~1 % improvement over the MVP is present in the CONTROL, and is slightly
+larger there** -- `rmsd` 8.978 against cond's 9.045, margin 1.224 A against
+1.16 A. Six of the control's ten blocks fall below the MVP's own block minimum
+of 8.961, against two of cond's. So the drift is the trainer, the 148
+parameters or where `best.pt` landed (update **9750** here, 12250 for `cond`),
+and **not** the class.
+
+**And the clash rate says the label was mildly harmful.** The control sits at
+0.0117, statistically on top of the MVP's 0.0111; `cond` sits at 0.0183, 57 %
+worse than the control. The one geometry axis that moved when the label was
+added moved the **wrong way**. That is a stronger statement than "inert" and it
+is made from one seed, so it is offered as a direction and not a size.
+
+### What this still does not separate, as registered before the run
+
+`nolabel` against `runs/mvp` remains a different trainer, a different seed draw
+and 148 extra parameters at once. **So the constant edge feature is not
+separated from capacity or from the checkpoint's landing point**, and nothing
+here chooses between them. That needs a width sweep and no such arm is
+registered. The claim supported is the one in the title and no more: the fold
+class is not what bought the fixed point.
 
 ## What is being attributed
 
@@ -109,6 +176,29 @@ the alpha-vs-beta subset `nan` over **0** pairs. Checked before trusting the
 arm to be readable: the reader's `mean` returns `nan` on an empty list, so the
 empty subset is not a refusal. A non-zero 0a is still a leak and still voids
 the arm.
+
+## Why this is filed `open` and not `supported`, recorded so it can be flipped
+
+**Both pre-registered predictions held and the registered threshold was met**,
+so on its own terms this claim is carried. It is filed `open` because
+`docs/argmap/argmap.py` refuses a `supported` claim whose every observation is
+`evidence: ours`, on the stated grounds that *a calculation performed on an
+input is evidence about the calculation, not about the input* -- and the only
+observation beneath this one is
+[[the-control-settles-twelve-of-fifteen-with-the-label-never-reaching-the-rule]],
+which is our own measurement.
+
+**That rule's rationale does not obviously reach this claim**, which is about
+the dynamics of *our own map* rather than about a protein: there is no
+experimental or literature observation about our edge feature, so by that
+standard this claim could never be `supported` at all. The validator cannot
+tell the two cases apart and offers no exemption, and **moving a check's
+baseline is not a call to make while writing up the result it would excuse**.
+So the baseline stays at 4 findings and the tension is written down here
+instead, the same way
+[[a-global-fold-class-label-tells-us-whether-option-2-failed-on-ambiguity-or-on-address]]
+records its own status disagreement. Nothing about the numbers is in doubt;
+only which statuses this project's rule permits a claim about its own code.
 
 ## What this arm CANNOT do, stated before it runs
 

@@ -6,6 +6,104 @@ journal is `docs/JOURNAL.md`; the claims and their evidence are one note each in
 
 ---
 
+## 0-nolabelfin. 2026-11-30: the fixed point is there WITHOUT the label, so the fold class did not buy it -- and the one axis the label moved, it moved the wrong way
+
+**Job 33876874 finished clean**: `COMPLETED`, exit `0:0`, `01:57:33` on
+**bun159** -- the same node as 33834699, within 25 s of its `01:57:08`. 20,000
+of 20,000. `sigma` **8.8985** and `start_rmsd` **15.2051**, single-valued, so
+**three** arms are now paired crop-for-crop and every number below is an exact
+comparison rather than an approximate one.
+
+### Both pre-registered predictions came back exactly as written
+
+    READOUT 0a   mean 0.0000 A   min 0.0000   max 0.0000   over 12 pairs
+                 alpha-vs-beta: nan over 0 pairs
+    READOUT 0b   alpha nan (n 0)  beta nan (n 0)   ABSENT
+    READOUT 5    unconditional -> irregular   8
+    sampler      converged 0/8   steps median 200.0   last_move median 0.2488
+
+An **exact** zero -- the first time 0a has been read against a known null, and
+no leak in the dropout path. 0b does not exist rather than being flat.
+
+### Bucket 1: 12 of 15, which IS the registered threshold and not past it
+
+    nolabel   n 15  diverged 0  converged 12      last_move median 0.0954
+    cond      n 15  diverged 0  converged 14      last_move median 0.0969
+    MVP       n 15  diverged 0  converged  2      last_move median 0.5379
+
+0.1 A/step, 500-step cap, unconditional row, `best.pt` at update **9750**
+(12250 for `cond`). The three misses are 3V69 at 0.1420, 2PT6 at 0.1636 and
+1A0U at 0.4234; the twelve settle between 249 and 500 steps. **The median
+per-step displacement is within 1.5 % of `cond`'s and 5.6x below the MVP's.**
+
+Registered as `>= 12` supports, `<= 4` refutes, 5-11 withheld. It read 12. **On
+the threshold, and said so rather than rounded up.**
+
+### So the fold class did not buy the fixed point, and it did not buy the loss either
+
+    axis                 MVP       cond      nolabel    natural
+    rmsd (10-block mean) 9.157     9.045     8.978      --
+    margin over oracle   1.1       1.16      1.224      --
+    fixed points         2/15      14/15     12/15      --
+    CA-CA mean           11.565    10.799    10.286     3.8027
+    bond outliers        1.0000    0.9951    1.0000     0.0087
+    clash rate           0.0111    0.0183    0.0117     0.0001
+    pairwise TM          --        0.4413    0.5101     --
+
+`denoise_floor.py` reads start 15.300 / centroid 11.194 / `oracle_scale`
+**10.202** for the third arm running -- correct, because it loads no weights and
+`sigma` is identical, so one floor serves all three.
+
+**The ~1 % improvement over the MVP is present in the CONTROL and is slightly
+larger there**: `rmsd` 8.978 against `cond`'s 9.045, margin 1.224 A against
+1.16 A, and six of ten blocks below the MVP's own block minimum of 8.961
+against two of `cond`'s. The drift is the trainer, the 148 parameters or where
+`best.pt` landed. **Not the class.**
+
+### THE LABEL WAS MILDLY HARMFUL, which is stronger than inert
+
+The clash rate is the one axis that moved when the label was added: the control
+sits at **0.0117**, statistically on top of the MVP's 0.0111, and `cond` sits at
+**0.0183** -- 57 % worse than the control. One seed, so that is a **direction
+and not a size**, but it is the opposite of the direction a useful conditioning
+signal would produce.
+
+### What is still NOT separated, as registered before the run
+
+`nolabel` against `runs/mvp` is still a different trainer, a different seed draw
+and 148 extra parameters at once, so **the constant edge feature is not
+separated from capacity or from the checkpoint's landing point.** That needs a
+width sweep and no such arm is registered. The claim carried is the narrow one.
+
+### The reader called the control's correct zero a BUG, which is the FOURTH time
+
+`scripts/cond_readouts.py` printed `mean 0.0000` -- exactly what was
+pre-registered -- then `INERT -- this is a BUG and no readout below may be
+read` and exited 1, suppressing 0b, readout 5 and the sampler line for the one
+arm whose purpose was to calibrate them against a null. The two-state
+readout-0 wording again, after the trainer banner, the 26 Nov amendment and the
+`helix a/b` reading.
+
+Fixed by asking whether a class was ever requested, **from `conditioned_class`
+in the npz being read rather than from a config**, because a signal derived
+from the same bytes as the measurement cannot disagree with it. 0b gained its
+third reading at the same time: `ABSENT`, not flat. Two tests, same
+coordinates, opposite verdicts -- all-unconditional exits 0 and reaches the
+readouts below, four-classes-requested still exits 1 at `INERT`.
+
+### The claim node is filed `open`, and that is a disagreement worth seeing
+
+`docs/argmap/argmap.py` refuses a `supported` claim whose every observation is
+`evidence: ours`. The only observation here is our own measurement, and there
+is no experimental or literature observation about our own edge feature, so by
+that rule this claim can never be `supported`. **Moving a check's baseline
+while writing up the result it would excuse is not a call to make**, so the
+baseline stays at 4 findings and the tension is recorded on the node. The
+numbers are not in doubt; only which statuses the rule permits for a claim
+about our own code.
+
+---
+
 ## 0-defects. 2026-11-30: two deferred defects, and reading the code moved both of them -- one is smaller than recorded and the other is behind the digest pin
 
 Both had been deferred twice on the strength of a note rather than the file.
