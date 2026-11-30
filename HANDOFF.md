@@ -77,6 +77,46 @@ the terminus field degenerates to 0.87-1.00 correlation with the spatial axis on
 torsion-walk starts, and at lambda 0.30 the diffused field decays to a one-hop
 indicator the message passing already supplies.
 
+### Built the same day, and it is machinery rather than a result
+
+`src/aanca/seqcond.py` holds `SeqCondEGNCARule`, a subclass of the published
+`EGNCARule` with two switches, **both off by default** so nothing existing moves:
+
+  * `residue_identity` -- `h` at step 0 is a learned `nn.Embedding` row for the
+    amino-acid type. From `FeatureTopology.aa_onehot`, filled by
+    `feature_topology` from `res.resname` in a loop that reads no coordinate.
+    An embedding and not a one-hot because `hidden_dim` is 16. +336 parameters.
+  * `sequence_edges` -- the `edge_attr` nothing populated now carries, per edge
+    `(i, j)`: a bonded flag that means `|i - j| == 1` **and** peptide-linked per
+    `sequence_links`, so a chain break is not a bond; `sign(i - j)`; and a
+    six-way log2 one-hot of `|i - j|`. Built from `neighbours` inside `forward`,
+    so the live rebuild rebuilds them. +256 parameters, 5,920 total.
+
+Log2 buckets and not a raw `|i - j|`: it runs 1 to 127 at crop 128 and would be
+a second unnormalised magnitude in `phi_m` beside the squared distance, which is
+the mechanism `configs/egnca.toml`'s header blames for the port's divergence.
+
+**The four pinned files are untouched**, and that was not optional:
+`prior_fixed_point.py` and `denoise_floor.py` refuse a checkpoint missing any key
+their named trainer's `build_schema()` defines, so a key added to the denoiser's
+schema would break both probes against `runs/mvp/best.pt`. So
+`scripts/train_seqcond.py` (`configs/seqcond.toml`, `[seqcond]`, regeneration) and
+`scripts/train_seqdenoise.py` (`configs/seqdenoise.toml`, `[seqgen]`, generation)
+import the two trainers by path and replace four and five module globals -- the
+loop, the pool, the guards and every column are the originals'. Each config
+carries a `[nullinput]` control with both switches off.
+
+Smoke runs, 300 updates each on the laptop, which say only that the arms train:
+regeneration `n` 15, `diverged` 0, zero non-finite losses or gradients, `start`
+flat at 8.774, `rmsd_dmg` 8.635 -> 8.154; generation `n` 15, zero non-finite,
+`start` 14.815, `rmsd` 8.458 -> 7.752. **Three hundred updates is not a result**
+and the 20,000-update runs are not queued. The readout that will say whether the
+input arrived is the virtual-bond outlier fraction, because 1.0000 is the number
+this section says was unrepresentable; `tests/test_seqcond.py` pins the
+representability itself -- a bonded and a spatial edge at the same squared
+distance now give different `phi_m` output and under the old input give one
+tensor.
+
 ---
 
 ## 0-refactor. 2026-11-30: the argmap now says the thesis is a local ENERGY, and reading the code moved three load-bearing facts
