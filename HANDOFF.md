@@ -115,18 +115,30 @@ still there** -- so blanket erasure fails the test as surely as no fix at all.
 A trainer that imports the helper and forgets to call it fails. The two pinned
 trainers are excluded by name, with the reason in the file.
 
-### A THIRD defect, found in passing and NOT fixed
+### A THIRD defect, found in passing, and it was in TWO trainers rather than one
 
 `train_growth.py` wraps its history write in `try/except OSError` and prints a
 warning, on the stated grounds that *a failed write must not kill a run that is
-otherwise fine*. **`train.py`'s `write_history()` has no such guard at any of
-its six call sites**, so an `OSError` there takes the whole run down. That is
-not hypothetical on Bunya: the user scratch quota is the reason samples go to
-one compact `.npz`, with ~313k inodes free when that was measured.
+otherwise fine*. **`train.py` had no such guard at any of `write_history()`'s
+six call sites -- and neither did `train_conditioned.py`**, which is the
+trainer actually in use. Reported first as `train.py` alone; the second was
+found when the fix was being written.
 
-Left alone deliberately -- it is a third defect and the brief named two, and
-adding error handling to a trainer is a behaviour change that should be decided
-rather than slipped in. Recorded here so it is a decision and not an oversight.
+Ulban said to guard it, so both are guarded, and the asymmetry is why: the
+fold-class arm wrote **80** history files over `01:57:08`, and an `OSError` on
+the last of them would have discarded all 20,000 updates for a curve that is
+also in the `.out`. Not hypothetical on Bunya -- the user scratch quota is the
+reason samples go to one compact `.npz`, ~313k inodes free when measured. The
+cost of a failed write is a lost curve; the cost of raising is the run.
+
+`tests/test_history.py` pins it for all three editable trainers, and **the
+test's limit is stated in the test**: all three writes sit in closures or deep
+inside `main`, so it checks that the call is lexically inside a `try` handling
+`OSError`, not that the handler ran. It was verified to FAIL on the unguarded
+version -- `scripts/train.py has 0 try blocks around its history write` -- for
+`train` alone, because a test that cannot fail is worth nothing. The regression
+it exists for is someone unwrapping the `try` while tidying, which is how both
+of these came to be unguarded.
 
 ---
 

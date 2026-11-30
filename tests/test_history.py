@@ -91,27 +91,35 @@ def load_trainer(name: str):
     return module
 
 
-def history_dump_source(name: str) -> str:
-    """The expression a trainer hands to ``write_text`` for its history.
+def is_history_write(node) -> bool:
+    """The ``write_text`` call whose argument subtree contains a ``dumps``.
 
-    Found structurally rather than by matching text: the ``write_text`` call
-    whose argument subtree contains a ``json.dumps``, which is the history
-    write in all three (the checkpoints go through ``torch.save``).
+    One predicate, shared by both tests below, so "the history write" means the
+    same statement whether the question is what it encodes or whether it is
+    guarded. The checkpoints go through ``torch.save`` and so cannot match.
     """
-    tree = ast.parse((ROOT / "scripts" / f"{name}.py").read_text(encoding="utf-8"))
-    found = [
-        node.args[0]
-        for node in ast.walk(tree)
-        if isinstance(node, ast.Call)
+    return (
+        isinstance(node, ast.Call)
         and isinstance(node.func, ast.Attribute)
         and node.func.attr == "write_text"
-        and node.args
+        and bool(node.args)
         and any(
             isinstance(inner, ast.Call)
             and isinstance(inner.func, ast.Attribute)
             and inner.func.attr == "dumps"
             for inner in ast.walk(node.args[0])
         )
+    )
+
+
+def trainer_tree(name: str) -> ast.Module:
+    return ast.parse((ROOT / "scripts" / f"{name}.py").read_text(encoding="utf-8"))
+
+
+def history_dump_source(name: str) -> str:
+    """The expression a trainer hands to ``write_text`` for its history."""
+    found = [
+        node.args[0] for node in ast.walk(trainer_tree(name)) if is_history_write(node)
     ]
     assert len(found) == 1, (
         f"scripts/{name}.py has {len(found)} history writes, not one; the test "
@@ -179,3 +187,53 @@ def test_a_non_finite_metric_is_written_as_null(name, tmp_path):
         f"expected the row's four non-finite metrics as null, saw {len(nulls)}"
     )
     assert "87.4" in raw, "the finite metric beside them was erased, not kept"
+
+
+@pytest.mark.parametrize("name", sorted(TRAINERS))
+def test_a_failed_history_write_does_not_kill_the_run(name):
+    """The history write is inside a ``try`` that handles ``OSError``.
+
+    `scripts/train_growth.py` has caught this since it was written, on the
+    stated grounds that **a failed write must not kill a run that is otherwise
+    fine**: the numbers are in the SLURM ``.out`` too, so the cost of a failed
+    write is a lost curve, while the cost of raising is every update before it.
+    `scripts/train.py` and `scripts/train_conditioned.py` did not, and
+    `train_conditioned.py` is the trainer in use -- the fold-class arm wrote 80
+    of these over `01:57:08`, and raising on the last would have discarded all
+    20,000 updates.
+
+    **This test is structural and that is a real limit, stated rather than
+    hidden.** All three writes live in closures or deep inside `main`, so
+    reaching them behaviourally would mean running a trainer; what is checked
+    is that the call is lexically guarded, not that the handler was exercised.
+    It still fails the regression it exists for -- someone unwrapping the
+    ``try`` while tidying -- which is how both of these came to be unguarded.
+    """
+    guards = [
+        node
+        for node in ast.walk(trainer_tree(name))
+        if isinstance(node, ast.Try)
+        and any(
+            is_history_write(inner)
+            for statement in node.body
+            for inner in ast.walk(statement)
+        )
+    ]
+    assert len(guards) == 1, (
+        f"scripts/{name}.py has {len(guards)} try blocks around its history "
+        "write, not one: an unguarded write kills the run on a quota or a "
+        "transient filesystem error, and the curve is recoverable from the "
+        ".out while the run is not"
+    )
+    caught = {
+        part.id
+        for handler in guards[0].handlers
+        for part in ast.walk(handler.type)
+        if handler.type is not None and isinstance(part, ast.Name)
+    }
+    bare = any(handler.type is None for handler in guards[0].handlers)
+    assert "OSError" in caught or bare, (
+        f"scripts/{name}.py guards its history write but catches {caught or '{}'}"
+        ", which does not include OSError -- the quota and filesystem errors "
+        "this exists for"
+    )

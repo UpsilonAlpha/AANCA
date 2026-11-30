@@ -1283,9 +1283,18 @@ def main() -> int:
             interval_dropped = 0
             # ``json_safe``, not a bare dump: see its docstring. A bare ``NaN``
             # is not valid JSON and broke a reader of the MVP's history.
-            history_path.write_text(
-                json.dumps(json_safe(history), indent=1), encoding="utf-8"
-            )
+            try:
+                history_path.write_text(
+                    json.dumps(json_safe(history), indent=1), encoding="utf-8"
+                )
+            except OSError as problem:
+                # ``scripts/train_growth.py``'s rule: a failed write must not
+                # kill a run that is otherwise fine. This trainer is the one
+                # currently in use, so it is the one with the most to lose --
+                # the fold-class arm wrote 80 of these over 01:57:08, and
+                # raising on the last of them would have discarded all 20,000
+                # updates for a curve that is also in the ``.out``.
+                print(f"  could not write {history_path}: {problem}", flush=True)
             payload = {
                 "rule": rule.state_dict(),
                 "optimiser": optimiser.state_dict(),

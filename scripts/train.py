@@ -672,20 +672,32 @@ def main() -> int:
         # ``json_safe``, not a bare dump: a non-finite metric becomes a bare
         # ``NaN`` token, which is not valid JSON, and a strict reader then
         # refuses the whole curve rather than the one absent number.
-        (out_dir / "history.json").write_text(
-            json.dumps(
-                json_safe(
-                    {
-                        "args": vars(args),
-                        "init_from": init_record,
-                        "input_mae": baseline_input_mae,
-                        "history": history,
-                    }
+        path = out_dir / "history.json"
+        try:
+            path.write_text(
+                json.dumps(
+                    json_safe(
+                        {
+                            "args": vars(args),
+                            "init_from": init_record,
+                            "input_mae": baseline_input_mae,
+                            "history": history,
+                        }
+                    ),
+                    indent=2,
                 ),
-                indent=2,
-            ),
-            encoding="utf-8",
-        )
+                encoding="utf-8",
+            )
+        except OSError as problem:
+            # ``scripts/train_growth.py``'s rule, for its reason: **a failed
+            # write must not kill a run that is otherwise fine.** The numbers
+            # are in the SLURM ``.out`` as well, so the cost of a failed write
+            # is a lost curve; the cost of raising here is the whole run,
+            # because this is called at six points including the last one and
+            # a transient failure at update 19,000 would throw away every
+            # update before it. Bunya makes that concrete: the user scratch
+            # quota is why samples go to one compact ``.npz``.
+            print(f"  could not write {path}: {problem}", flush=True)
 
     #: Non-finite events, counted rather than fatal. ``update`` is an update
     #: whose loss or gradient was not finite and was therefore not applied;
