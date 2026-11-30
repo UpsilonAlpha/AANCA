@@ -119,6 +119,48 @@ A local-energy arm that trains stably and still produces coil -- helix 0.0000,
 strand 0.0000, class `irregular` -- would say the address was never the binding
 constraint and that the gap is capacity or perception.
 
+## 30 Nov, same day: this is not an arm, and calling it one was a category error
+
+Ulban, reading the section above: *"it's not really an arm, it's the whole
+project innit?"* He is right, and the correction has consequences the "what
+would support this" list above hides by writing the word *arm*.
+
+**Every run this project has ever made is one family.** `g13` through `g28`, the
+four blinded re-readouts, the denoise arms, the port -- fifteen-odd
+configurations differing in features, edges, depth, seeds and ceilings, and
+sharing **one loss**: all-pairs distance to one native structure, read at a
+fixed step. A local energy is not the sixteenth member of that family. It is the
+second family, and the first family's membership is *every number the project
+has.*
+
+So three things that the word "arm" quietly denies:
+
+  1. **It cannot be slotted.** An arm is a 40-minute probe queued behind the
+     others. This is a new objective, which needs new targets, a score
+     construction at a known sigma, and readouts the harness does not compute --
+     `scripts/train_denoise.py` reports `rmsd_dmg` *because that is the loss*.
+     Under an energy, RMSD becomes a diagnostic and the primary readouts are
+     the regrowth **spread** and the **curl** of the displacement field.
+  2. **The baseline does not carry over, and this is wider than the cost already
+     registered above.** It is not that one new arm is incomparable to the
+     record; it is that the record measures a different objective, so the
+     comparator table starts again at one entry.
+  3. **The pending work reclassifies.** Persistence past the training horizon,
+     the second seed, the four blinded re-readouts and the `need` re-measure on
+     `g25`/`g28` are now **maintenance on family one**: they defend numbers
+     already quoted, and they no longer advance the thesis. Persistence keeps an
+     independent justification -- every `settled` value including 2.528 A is a
+     snapshot of a transient until it is measured -- and that is the whole of its
+     remaining case.
+
+What replaces "run the arm" is a build: residue identity into the node
+features, `native_edges = false`, a score target at a known sigma, the
+regeneration task kept, and the spread and curl readouts written before the
+first run rather than after it. The curl test is the gate, not a nicety -- if
+the learned field is not a gradient, nothing downstream of claim 2 above is
+true however good the geometry looks.
+
+
 ## supports
 
 - [[a-local-per-residue-rule-can-build-a-protein-backbone]]

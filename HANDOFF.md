@@ -69,7 +69,7 @@ the terminus coordinate degenerates into `decay ** index` on an unfolded start
 (control 0.87-1.00), and `field_gradient` needs an N-CA-C frame the CA-only rule
 does not have.
 
-### The new claim, and the arm it registers
+### The new claim, and why it is not an arm
 
 `the-address-requirement-is-made-by-the-coordinate-loss-and-a-local-energy-removes-it`,
 filed `open`. The rule already emits a per-residue displacement, which is the
@@ -84,10 +84,26 @@ ensemble the Potts programme needs.
 stops being the training objective, so every comparator in the record -- 16.28
 / 10.05 / 8.10 / 2.528 -- is off this arm's scale. It starts a new baseline.
 
-**The arm**: residue identity in the node features, `native_edges = false`,
-regeneration task kept, local score target. Report the regrowth spread as well
-as the mean, and test the displacement field for curl -- if it is not a
-gradient, the rule is not an energy whatever the geometry does.
+**It is not an arm.** Ulban, on reading the spec above: *"it's not really an
+arm, it's the whole project innit?"* Correct, and the word was doing damage.
+Every run this project has made -- `g13`..`g28`, the denoise arms, the four
+blinded re-readouts, the port -- is **one family under one loss**: all-pairs
+distance to one native, read at a fixed step. A local energy is the second
+family, not the sixteenth arm, so (i) it cannot be queued as a 40-minute probe
+behind the others, (ii) the comparator table restarts at one entry rather than
+gaining an incomparable row, and (iii) persistence, the second seed, the four
+re-readouts and the `need` re-measure become **maintenance on family one** --
+they defend quoted numbers and no longer advance the thesis. Persistence keeps
+its independent justification (every `settled` value, 2.528 A included, is a
+snapshot of a transient until measured) and that is now the whole of its case.
+
+**What replaces it is a build**: residue identity in the node features,
+`native_edges = false`, regeneration task kept, a local score target at a known
+sigma -- plus readouts the harness does not have, because `train_denoise.py`
+reports `rmsd_dmg` *as the loss*. Under an energy, RMSD is a diagnostic and the
+primary readouts are the regrowth **spread** and the **curl** of the
+displacement field. Curl is the gate: if the learned field is not a gradient,
+the rule is not an energy whatever the geometry does.
 
 Argmap: 106 nodes, **4 findings / 18 notes**, unchanged; no broken wikilinks, no
 orphans.
