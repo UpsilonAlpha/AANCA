@@ -80,30 +80,40 @@ potential is the weights, and produces a distribution rather than a point --
 which answers the standing objection that the current objective suppresses the
 ensemble the Potts programme needs.
 
-**Registered cost, before anything runs**: `rmsd_dmg` against a single native
-stops being the training objective, so every comparator in the record -- 16.28
-/ 10.05 / 8.10 / 2.528 -- is off this arm's scale. It starts a new baseline.
+**It is not an arm, and it is not a second programme.** Ulban, on the spec:
+*"it's not really an arm, it's the whole project innit?"* -- then, on a first
+version of this section that sorted the record into two "families" under two
+losses: *"why are there families now? this is one straightforward project -- a
+local per-residue rule trained to cofold proteins."* Both right. **Two things
+written here earlier today are withdrawn:**
 
-**It is not an arm.** Ulban, on reading the spec above: *"it's not really an
-arm, it's the whole project innit?"* Correct, and the word was doing damage.
-Every run this project has made -- `g13`..`g28`, the denoise arms, the four
-blinded re-readouts, the port -- is **one family under one loss**: all-pairs
-distance to one native, read at a fixed step. A local energy is the second
-family, not the sixteenth arm, so (i) it cannot be queued as a 40-minute probe
-behind the others, (ii) the comparator table restarts at one entry rather than
-gaining an incomparable row, and (iii) persistence, the second seed, the four
-re-readouts and the `need` re-measure become **maintenance on family one** --
-they defend quoted numbers and no longer advance the thesis. Persistence keeps
-its independent justification (every `settled` value, 2.528 A included, is a
-snapshot of a transient until measured) and that is now the whole of its case.
+  * **"Every comparator is off this arm's scale; it starts a new baseline."**
+    No. RMSD against native is how cofolding is judged whatever the loss is, so
+    16.28 / 10.05 / 8.10 stand. The energy is the *loss*; RMSD stays the
+    *readout*, with spread and curl added beside it rather than replacing it.
+  * **"Maintenance on family one."** No. Persistence, the second seed, the four
+    blinded re-readouts and the `need` re-measure are outstanding work on this
+    project. What is true is only that they defend quoted numbers rather than
+    testing the thesis, so they rank below the build.
 
-**What replaces it is a build**: residue identity in the node features,
-`native_edges = false`, regeneration task kept, a local score target at a known
-sigma -- plus readouts the harness does not have, because `train_denoise.py`
-reports `rmsd_dmg` *as the loss*. Under an energy, RMSD is a diagnostic and the
-primary readouts are the regrowth **spread** and the **curl** of the
-displacement field. Curl is the gate: if the learned field is not a gradient,
-the rule is not an energy whatever the geometry does.
+**The distinction that does work is admissibility, and it has nothing to do
+with the loss.** A run is evidence for the thesis if the rule was not handed
+the answer -- the thesis's own exclusion clause, which predates all of this and
+is what disqualifies 2.528 A. Changing the loss neither rescues that number nor
+unseats the others.
+
+**So the loss change is the first implementation of what the project has always
+claimed to be.** A local per-residue rule means a residue moves on its
+neighbourhood and its own type. Regressing all its pairwise distances onto one
+native was a proxy that works per target and transfers to nothing, and the
+address requirement was the proxy's artefact. This is not a new direction; it is
+the project stopping training on a proxy.
+
+**The build**: residue identity in the node features, `native_edges = false`,
+regeneration task kept, a local score target at a known sigma, plus the two
+readouts the harness does not compute -- regrowth **spread** and the **curl** of
+the displacement field. Curl is the gate: if the field is not a gradient the
+rule is not an energy, whatever RMSD says.
 
 Argmap: 106 nodes, **4 findings / 18 notes**, unchanged; no broken wikilinks, no
 orphans.
