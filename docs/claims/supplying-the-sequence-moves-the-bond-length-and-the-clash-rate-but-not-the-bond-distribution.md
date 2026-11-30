@@ -92,6 +92,45 @@ That gap is **not** the radial statistic, which was the obvious confound:
   * `conv 0/7` in both, `last_move` 0.16-0.49 A/step against a 0.01 tolerance,
     so these are not fixed points and the persistence question is untouched.
 
+## CORRECTED at update 4,750: "both curves are flat" was wrong
+
+Written above, and withdrawn: *"Neither arm is learning. Both curves are flat
+after update 500."* That was read at update 2,500 off ten evaluations and it
+does not survive nine more.
+
+Nineteen evaluations each, block means over three evaluations:
+
+    nullinput   9.081  8.836  8.491  8.530  8.611  8.840
+    seqgen      7.630  7.473  7.981  7.398  7.554  6.963
+
+**The control is flat** -- no trend, and its last block is its second highest.
+That part of the reading stands, and it is the refuted arm's own signature.
+
+**The conditioned arm is not.** Its last five evaluations are 7.58, 7.02, 6.97,
+6.90, 6.84, and **its four lowest values of nineteen are its last four.** Under
+a no-trend null that arrangement has probability `1/C(19,4)` = 0.00026, so the
+decline is not plausibly block-to-block noise -- with the caveat that these are
+nineteen samples of one weight trajectory rather than nineteen independent
+draws, which makes any exact figure optimistic.
+
+So the honest statement at update 4,750 is the opposite of the one above for
+one of the two arms: **supplying the sequence did not merely move the level the
+optimiser reaches at once; the conditioned arm is still improving where the
+control has stopped.** 6.84 A against the `oracle_scale` floor of 10.303 is
+3.47 A of angular content, up from the 2.7 A recorded above.
+
+This does not touch the two readings that matter most, which are unchanged:
+96 % of bonds are still outliers, and both arms have zero helix and zero
+strand. A rule that is slowly improving a distance metric while producing no
+secondary structure is still not building proteins.
+
+**And it is a warning about this note's own first version.** The flatness
+claim was read at an eighth of the budget, which is the error
+[[the-lever-table-was-read-at-a-fifth-of-the-budget-the-arm-needed]] already
+records, committed anyway, and corrected within the hour. The 20,000-update
+curve is the one to quote.
+
+
 ## supports
 
 - [[the-generation-arm-received-no-information-that-differs-between-targets]]
