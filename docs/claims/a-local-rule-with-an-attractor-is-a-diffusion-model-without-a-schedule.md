@@ -331,6 +331,43 @@ priced separately. Two consequences, binding on anything written for this:
   * **One seed.** [[no-growth-arm-has-been-run-twice-so-no-difference-has-an-error-bar]]
     applies to this arm as to every other, and nothing here is replicated.
 
+## 30 Nov: the refuted arm could not have succeeded, and one sentence in this note blocks the fix
+
+Read from the code, no new run
+([[the-generation-arm-received-no-information-that-differs-between-targets]]).
+
+`scripts/train_denoise.py` builds its hidden state at lines 340 and 463 from
+`rule.initial_hidden(...)`, which is **all ones**, and constructs no
+`edge_attr`. So across 400 targets the rule's input was: all-ones node features,
+one scalar per edge (the squared distance), a graph rebuilt from the current
+noisy coordinates -- and **nothing that differs between one target and another
+except chain length.** Two proteins of the same length posed it the same
+problem.
+
+A shared rule given one input and 400 required outputs can only reach the
+conditional mean, and the conditional mean is what the numbers above are:
+**5.1 of the 6.1 A fall is a one-parameter radial rescale** that `denoise_floor.py`
+reaches with no weights at all, 1.1 A is the angular content of 20,000 updates,
+the series is flat after update 250, and the output has no secondary structure.
+The bond failure is the same story: with no edge feature marking the peptide
+bond, "i and i+1 sit at 3.8 A" is **not representable** as a function of
+anything the rule can see.
+
+So **condition one was met by a null arm.** A rule with no per-target input
+cannot have a target-specific fixed point even in principle, and the refutation
+recorded above is of that arm rather than of a local rule with an attractor.
+The buckets stay registered and the numbers stand; what changes is what they
+refute.
+
+**And the sentence that must not be reused**: *"the obvious patch of supplying
+identity as the extra address has been tried and hurt."* The two notes it cites
+are about identity as a supervised **output** -- a gradient ratio on a shared
+trunk, and arms at `identity_weight = 93.7` whose identity *loss term* breaks
+bond geometry. Residue identity as a **node feature** has never been given to
+any arm in this project. The equivocation on "supplying identity" has been
+standing in for a measurement that does not exist.
+
+
 ## Supports
 - [[a-local-per-residue-rule-can-build-a-protein-backbone]]
 - [[the-task-is-to-realise-coordinates-for-a-given-contact-graph]]
