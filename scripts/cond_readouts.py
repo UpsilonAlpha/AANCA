@@ -189,9 +189,32 @@ def main(argv: list[str] | None = None) -> int:
         f"  alpha-vs-beta only: {zero_a['alpha_beta']:.4f} A "
         f"over {zero_a['n_alpha_beta']:.0f} pairs"
     )
+    # **A ZERO 0a MEANS TWO DIFFERENT THINGS, AND ONLY ONE IS A BUG.** If every
+    # sample sits on the learned unconditional row then no class was ever asked
+    # for -- the ``nolabel`` control, ``label_dropout = 1.0`` -- and the four
+    # samples at a position are the SAME forward computation, so an exact zero
+    # is this arm's registered null and everything below is still worth
+    # printing. If a sample WAS conditioned on a class and 0a is still zero,
+    # the label is not reaching the coordinates and nothing below may be read.
+    #
+    # The test is taken from ``conditioned_class`` in the file being read, not
+    # from a config: a signal derived from the same bytes as the measurement
+    # cannot disagree with it. On 30 Nov this script called the control's
+    # correct zero a bug and exited 1, which is the two-state readout-0 wording
+    # for the FOURTH time -- after the trainer banner, the 26 Nov amendment and
+    # the `helix a/b` reading. Three states, not two.
+    control = bool(conditioned) and set(conditioned) == {"unconditional"}
     if not zero_a["mean"] > 0:
-        print("  INERT -- this is a BUG and no readout below may be read")
-        return 1
+        if not control:
+            print("  INERT -- this is a BUG and no readout below may be read")
+            return 1
+        print(
+            "  EXACTLY ZERO, AND THAT IS THE CORRECT ANSWER HERE: every sample "
+            "is on the\n  unconditional row, so no class was asked for and the "
+            "samples at a position are\n  one computation. This is the "
+            "`nolabel` control's registered null, not an inert\n  embedding -- "
+            "and a NON-zero here would be the leak in the dropout path."
+        )
 
     def mean_where(name: str, values: np.ndarray) -> tuple[float, int]:
         rows = [
@@ -207,8 +230,19 @@ def main(argv: list[str] | None = None) -> int:
         f"READOUT 0b helix gap: alpha {helix_a:.4f} (n {n_a})  "
         f"beta {helix_b:.4f} (n {n_b})  gap {helix_a - helix_b:+.4f}"
     )
+    # 0b has THREE readings and the third is not "flat". With no sample on a
+    # class row the gap is not small, it does not exist: `nan` over n 0/0. That
+    # is ABSENT, and calling it flat would report a property of the label from
+    # a comparison that was never taken.
     pooled = float(np.nansum(helix) + np.nansum(strand))
-    if pooled <= 0:
+    if n_a == 0 or n_b == 0:
+        print(
+            f"  ABSENT -- no sample was conditioned on "
+            + ("mainly-alpha" if n_a == 0 else "mainly-beta")
+            + ", so there is no\n  contrast to take. Expected under the "
+            "`nolabel` control and nowhere else."
+        )
+    elif pooled <= 0:
         print(
             "  NO DYNAMIC RANGE -- the output carries no secondary structure, so "
             "0b is not a measurement of the label (per the amendment)"
