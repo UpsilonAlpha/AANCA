@@ -1,0 +1,142 @@
+# Gala's rule WITHOUT the native contact graph, and WITH the primary sequence.
+#
+#   .venv/Scripts/python.exe scripts/train_seqcond.py configs/seqcond.toml --section seqcond
+#   .venv/Scripts/python.exe scripts/train_seqcond.py configs/seqcond.toml --list-sections
+#   .venv/Scripts/python.exe scripts/train_seqcond.py configs/seqcond.toml --section seqcond --diff nullinput
+#
+# A SEPARATE FILE FROM configs/egnca.toml, and not because it is tidier.
+# configs/egnca.toml is one of the four files
+# tests/test_conditioned.py::test_the_four_protected_files_are_unchanged pins
+# bit-for-bit, and the pin is load-bearing beyond the quoted result:
+# scripts/prior_fixed_point.py and scripts/denoise_floor.py refuse a checkpoint
+# missing any key the named trainer's build_schema() defines, so a key added to
+# a pinned schema breaks both probes against runs/mvp/best.pt. This is the
+# arrangement configs/conditioned.toml already uses for the same reason.
+#
+# WHAT THIS ARM IS ABOUT, and it is a statement about the INPUT.
+# configs/egnca.toml's [port] trains at native_edges = true: a kNN graph built
+# once from the NATIVE coordinates and held fixed, which is close to a complete
+# specification of the answer. Turn it off and the rule's per-target input is
+# chain length, the forced i,i+1 pairs, a spatial kNN on the CURRENT
+# coordinates, h initialised to all ones and edge_attr = None -- so nothing
+# distinguishes one target from another except N, and one rule over 400 targets
+# is ill-posed. Two proteins of the same length pose the same problem.
+# Registered in
+# docs/claims/the-generation-arm-received-no-information-that-differs-between-targets.md
+#
+# THE TWO INPUTS ADDED, AND WHERE THEY COME FROM. Both are derived from the
+# PRIMARY SEQUENCE and neither is read from native coordinates -- that
+# distinction is the whole point of the arm.
+#
+#   `residue_identity` -- h at step 0 becomes a learned nn.Embedding row for
+#   the residue's amino-acid type instead of all ones. Sourced from
+#   FeatureTopology.aa_onehot, which torch_graph.feature_topology fills from
+#   `res.resname`, a three-letter string, in a loop that reads no coordinate.
+#   An embedding rather than a one-hot because hidden_dim is 16 and a 20-wide
+#   one-hot does not fit. +336 parameters.
+#
+#   `sequence_edges` -- the rule's inherited edge_dim/edge_attr slot is filled
+#   per edge (i, j) with a bonded flag, sign(i - j), and a six-way log2 one-hot
+#   of |i - j|. Sourced from topo.chain_ids and topo.res_id_list via
+#   torch_graph.sequence_links. +256 parameters.
+#
+# WHY THE EDGE FEATURE IS THE HALF THAT MATTERS MOST. torch_graph's
+# select_neighbours already FORCES every i,i+1 pair into the candidate set
+# (include_sequence_neighbours = True), so bonded pairs have always been edges
+# -- but phi_m sees only a squared distance for them, so a bonded pair and a
+# spatial pair at the same distance are literally the same input. "i and i+1 sit
+# at 3.80 A" was therefore not representable as a function of anything the rule
+# could see, which is what job 33794584's outlier fraction of 1.0000 on the
+# virtual bond is a measurement of.
+#
+# WHY LOG BUCKETS RATHER THAN A RAW |i - j|. configs/egnca.toml's own long
+# comment records what an unnormalised magnitude does in phi_m: the squared
+# distance arrives raw, phi_x's scalar comes out close to linear in it, and a
+# crop whose longest contact edge starts above ~23 A runs away to 1e30 A in four
+# steps. |i - j| runs 1 to 127 at crop_size 128, so a raw separation would be a
+# second unnormalised magnitude in the same input. Every channel here is bounded
+# in [-1, 1] by construction. Log2-spaced because what is being distinguished is
+# not metric: 1 against 2 is the peptide bond against a turn, and 64 against 65
+# is nothing at all.
+#
+# Nothing that changes a result is a command-line option: see `aanca.config`.
+# [base.inputs] states every setting explicitly so a later change to a parser
+# default cannot reinterpret a run recorded here.
+#
+# NOTHING IN THIS FILE IS AN EXPECTED VALUE. No arm has yet been run with
+# identity as an input -- the sentence in
+# docs/claims/a-local-rule-with-an-attractor-is-a-diffusion-model-without-a-schedule.md
+# that read "supplying identity has been tried and hurt" cited two notes about
+# identity as a supervised OUTPUT, and was corrected on main in 6e5181e.
+
+[base.inputs]
+# The five settings the paper omits, at the authors' own defaults for this task,
+# unchanged from configs/egnca.toml's [base.inputs] and for its reasons. The
+# fifth -- phi_x's output layer zero-initialised and unbiased -- is not a key,
+# because the authors do not make it one.
+has_coord_act = true
+is_residual = true
+activation = "tanh"
+norm_type = "pn"
+
+# The two sequence switches, OFF in the base so [nullinput] is the base plus one
+# line and the comparison is single-variable in the direction that matters.
+residue_identity = false
+sequence_edges = false
+
+clip = 1.0
+crop_size = 128
+cutoff = 10.0
+damage = 12
+device_neighbours = false
+eval_every = 250
+eval_structures = 16
+hidden_dim = 16
+initial = "helix"
+k = 24
+lr = 0.001
+message_dim = 32
+# THE BASE IS THE HARD PROBLEM HERE, which is the one difference from
+# configs/egnca.toml's base: the graph is rebuilt from the current coordinates
+# every step, so the native contact graph never enters.
+native_edges = false
+pairwise_weight = 1.0
+pairwise_window_weight = 1.0
+pool_probability = 0.5
+seed = 0
+split = "train"
+steps = 25
+steps_min = 15
+structures = 400
+updates = 20000
+weight_decay = 0.00001
+
+# THE CONTROL, and it is the arm the registration describes: the live graph with
+# nothing to tell one target from another. One line, because the base is already
+# the live-edge setting -- stated explicitly rather than left implicit so the
+# section says what it is.
+[nullinput]
+[nullinput.inputs]
+native_edges = false
+
+# THE ARM. Two lines against [nullinput], which is what makes it readable as a
+# two-variable change rather than a rewrite. They are not split into two
+# sections because they answer the same question -- "is the input sufficient to
+# distinguish the targets" -- and splitting them would spend two 20,000-update
+# runs establishing that half an input is still not an input. If the arm moves,
+# the single-variable split is the next thing to run and not before.
+[seqcond]
+[seqcond.inputs]
+residue_identity = true
+sequence_edges = true
+
+# A SMOKE SECTION, not a result. 300 updates is enough to show the rule trains
+# with the new inputs and produces finite losses, and is not enough to say
+# anything about whether it learns the task. It is a section rather than a flag
+# because `updates` changes what a run IS, and a 300-update curve mislabelled as
+# a 20,000-update one is exactly the confusion `aanca.config` exists to prevent.
+[seqcond_smoke]
+inherits = "seqcond"
+[seqcond_smoke.inputs]
+eval_every = 150
+updates = 300

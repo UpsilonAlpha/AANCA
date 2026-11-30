@@ -1,0 +1,131 @@
+# The generation arm, re-run WITH AN INPUT: the primary sequence on nodes and edges.
+#
+#   .venv/Scripts/python.exe scripts/train_seqdenoise.py configs/seqdenoise.toml --section seqgen
+#   .venv/Scripts/python.exe scripts/train_seqdenoise.py configs/seqdenoise.toml --list-sections
+#   .venv/Scripts/python.exe scripts/train_seqdenoise.py configs/seqdenoise.toml --section seqgen --diff nullinput
+#
+# A SEPARATE FILE FROM configs/denoise.toml, and the reason is functional rather
+# than tidiness. scripts/train_denoise.py is one of the four files
+# tests/test_conditioned.py::test_the_four_protected_files_are_unchanged pins,
+# and scripts/prior_fixed_point.py and scripts/denoise_floor.py REFUSE a
+# checkpoint missing any key their named trainer's build_schema() defines -- so
+# adding a key to the denoiser's schema would break both probes against
+# runs/mvp/best.pt, the refuted MVP's own checkpoint, which is what they exist to
+# measure. configs/conditioned.toml is the precedent.
+#
+# WHAT THIS ARM IS ABOUT. configs/denoise.toml's [mvp] at context_fraction 0.0
+# is pure generation: every residue corrupted, the graph rebuilt from the noisy
+# coordinates every step, no residue pinned. It refuted option 2
+# (docs/claims/a-local-rule-with-an-attractor-is-a-diffusion-model-without-a-schedule.md).
+# But it was given NOTHING THAT DIFFERS BETWEEN TARGETS: h came from
+# initial_hidden, which is all ones, and edge_attr was never built -- so across
+# 400 structures the input was all-ones nodes, one squared distance per edge, and
+# chain length. Two proteins of the same length posed the same problem, and
+# job 33794584's numbers are what the conditional mean predicts. Registered in
+# docs/claims/the-generation-arm-received-no-information-that-differs-between-targets.md
+#
+# THE NUMBER TO READ FIRST IS THE VIRTUAL BOND. Job 33794584 put every virtual
+# bond outside the 3.80 +/- 0.10 A window -- outlier fraction 1.0000, mean CA-CA
+# 11.565 A. That is not a training failure: with no edge feature marking the
+# peptide bond, "i and i+1 sit at 3.80 A" is not representable as a function of
+# the rule's input, because a bonded pair and a spatial pair at the same distance
+# are the same input to phi_m. select_neighbours has always FORCED i,i+1 into
+# the candidate set (include_sequence_neighbours = True); the rule simply could
+# not tell those edges apart. So the bond outlier fraction is the readout that
+# says whether the input arrived, and it is a representability check before it is
+# a result.
+#
+# THE TWO INPUTS, AND WHERE THEY COME FROM. Both derive from the PRIMARY
+# SEQUENCE; neither is read from native coordinates, and that distinction is the
+# whole point. Details and the parameter costs are in src/aanca/seqcond.py and
+# in configs/seqcond.toml's header, which this file does not restate.
+#
+#   `residue_identity` -- h at step 0 is a learned nn.Embedding row for the
+#   amino-acid type, from FeatureTopology.aa_onehot, which
+#   torch_graph.feature_topology fills from `res.resname`. +336 parameters.
+#
+#   `sequence_edges` -- e_ij is a bonded flag, sign(i - j) and a six-way log2
+#   one-hot of |i - j|, from topo.chain_ids and topo.res_id_list via
+#   torch_graph.sequence_links. +256 parameters.
+#
+# WHAT A SEQUENCE INPUT MAKES THIS ARM, AND IT IS A CHANGE OF QUESTION.
+# [mvp] asks for an unconditional protein generator. With the sequence supplied
+# this asks for a STRUCTURE PREDICTOR at CA resolution: give it a sequence and a
+# chain length, start from the Gaussian prior, run to a fixed point. That is a
+# different and much more answerable question, and no number from here may be
+# compared with an unconditional generator's. It is also the question the rest of
+# the project has always been about -- every other arm is given the sequence.
+#
+# Nothing that changes a result is a command-line option: see `aanca.config`.
+# NOTHING IN THIS FILE IS AN EXPECTED VALUE.
+
+[base.inputs]
+# The five settings the paper omits, at the authors' own defaults, unchanged from
+# configs/denoise.toml's base and for its reasons.
+has_coord_act = true
+is_residual = true
+activation = "tanh"
+norm_type = "pn"
+
+# The two sequence switches, OFF in the base so [nullinput] is the base plus
+# nothing and the comparison is single-variable in the direction that matters.
+residue_identity = false
+sequence_edges = false
+
+clip = 1.0
+# 0.0 is pure generation: nothing pinned, every residue corrupted.
+context_fraction = 0.0
+crop_size = 128
+cutoff = 10.0
+device_neighbours = false
+eval_every = 250
+eval_structures = 16
+hidden_dim = 16
+k = 24
+lr = 0.001
+message_dim = 32
+# The graph is rebuilt from the current noisy coordinates every step. True would
+# hand the rule the native contact graph, which for a sample from the prior is
+# giving away the answer.
+native_edges = false
+pairwise_weight = 1.0
+pairwise_window_weight = 1.0
+pool_probability = 0.5
+sample_count = 8
+sample_max_steps = 200
+sample_tolerance = 0.01
+seed = 0
+sigma_max = 30.0
+sigma_min = 0.5
+split = "train"
+steps = 25
+steps_min = 15
+structures = 400
+updates = 20000
+weight_decay = 0.00001
+
+# THE CONTROL: configs/denoise.toml's [mvp] settings under this trainer, which is
+# the arm the registration describes. Run only if the [mvp] checkpoint's numbers
+# ever need reproducing under a rule built by this file's build_rule; with both
+# switches off that rule is bit-identical to EGNCARule at the same seed, which
+# tests/test_seqcond.py pins.
+[nullinput]
+[nullinput.inputs]
+
+# THE ARM.
+[seqgen]
+[seqgen.inputs]
+residue_identity = true
+sequence_edges = true
+
+# A SMOKE SECTION, not a result. 300 updates says the rule trains with the new
+# inputs and produces finite losses; it says nothing about whether it learns the
+# task, and a 300-update curve mislabelled as a 20,000-update one is exactly what
+# `aanca.config` exists to prevent. `sample_count` is cut because the fixed-point
+# sampler runs up to 200 steps per sample and this section exists to finish.
+[seqgen_smoke]
+inherits = "seqgen"
+[seqgen_smoke.inputs]
+eval_every = 150
+sample_count = 2
+updates = 300

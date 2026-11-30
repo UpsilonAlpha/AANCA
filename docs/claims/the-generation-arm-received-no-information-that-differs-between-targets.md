@@ -90,6 +90,63 @@ never been supplied to any arm in this project. The equivocation is on
 "supplying identity", and it has been standing in for a measurement that does
 not exist.
 
+## The arm that supplies it, built 30 Nov
+
+The machinery now exists and is smoke-tested; **no result has been produced from
+it** and nothing below is an expected value.
+
+`src/aanca/seqcond.py` holds `SeqCondEGNCARule`, a subclass of the published
+`EGNCARule`, with two switches that are **off by default**:
+
+  * `residue_identity` -- `h` at step 0 is a learned `nn.Embedding` row for the
+    amino-acid type instead of all ones. Sourced from
+    `FeatureTopology.aa_onehot`, which `torch_graph.feature_topology` fills from
+    `res.resname`, in a loop that reads no coordinate. +336 parameters.
+  * `sequence_edges` -- the rule's inherited `edge_dim`/`edge_attr` slot is
+    filled per edge `(i, j)` with a bonded flag (`|i - j| == 1` **and**
+    peptide-linked per `torch_graph.sequence_links`), `sign(i - j)`, and a
+    six-way log2 one-hot of `|i - j|`. Rebuilt from `neighbours` inside
+    `forward`, so a graph rebuilt from the live coordinates every step gets its
+    features rebuilt with it. +256 parameters, total 5,920.
+
+Log2 buckets rather than a raw `|i - j|` because a raw separation runs 1 to 127
+at `crop_size = 128` and would be a second unnormalised magnitude in `phi_m`'s
+input beside the squared distance -- which is the mechanism
+`configs/egnca.toml`'s own header blames for the port's divergence. Every channel
+is bounded in `[-1, 1]` by construction.
+
+Neither input is an address. A residue type is a local permutation-covariant
+label; a sequence separation is relative and is exactly what a bonded pair
+already is, since `select_neighbours` has always forced `i, i+1` into the
+candidate set via `include_sequence_neighbours = True`. The rule simply could
+not tell those edges from spatial ones, which is the sentence above that this
+arm acts on.
+
+`scripts/train_seqcond.py` + `configs/seqcond.toml` (`[seqcond]`, regeneration)
+and `scripts/train_seqdenoise.py` + `configs/seqdenoise.toml` (`[seqgen]`,
+generation) are **wrapping trainers**: they import `train_egnca.py` and
+`train_denoise.py` by path and replace four and five module globals
+respectively, so the training loop, the guards and every printed column are the
+originals'. The four files
+`tests/test_conditioned.py::test_the_four_protected_files_are_unchanged` pins
+stay bit-for-bit, which is not only about quoted results --
+`scripts/prior_fixed_point.py` and `scripts/denoise_floor.py` refuse a
+checkpoint missing any key their named trainer's `build_schema()` defines, so a
+key added to the denoiser's schema would break both probes against
+`runs/mvp/best.pt`.
+
+**The readout that says whether the input arrived** is the virtual-bond outlier
+fraction, because the 1.0000 above is the number this note says was
+unrepresentable. `tests/test_seqcond.py` pins the representability itself: a
+bonded edge and a spatial edge at the same squared distance now produce
+different `phi_m` output, and under the old input they produce the same tensor.
+
+Smoke runs on the laptop, 300 updates each, which say only that the arms train:
+regeneration `n` 15, `diverged` 0, zero non-finite losses or gradients, `start`
+flat at 8.774, `rmsd_dmg` 8.635 -> 8.154; generation `n` 15, zero non-finite,
+`start` 14.815, `rmsd` 8.458 -> 7.752. Three hundred updates is not a result and
+the 20,000-update runs have not been queued.
+
 ## supports
 
 - [[the-address-requirement-is-made-by-the-coordinate-loss-and-a-local-energy-removes-it]]
