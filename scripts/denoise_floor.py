@@ -45,12 +45,27 @@ vacuous, so the trainer is named:
     python scripts/denoise_floor.py --trainer train_conditioned \
         --checkpoint runs/cond/best.pt
 
-Nothing else about this script changes for the conditioned arm, and that is a
-result rather than a convenience: **the floor is weight-free, so the label
-cannot reach it.** The corruption, the crops and the two rescalings are the
-same functions on the same held-out split at the same sigma, which is exactly
-what makes the conditioned arm's `rmsd` comparable with the MVP's against one
-shared floor.
+`scripts/train_seqdenoise.py` is the third name and it refuses **in both
+directions**, which is the property worth stating rather than the addition.
+Its schema is the denoiser's plus `residue_identity` and `sequence_edges`, so a
+seqdenoise checkpoint declared as `train_denoise` records two keys that schema
+cannot name, and a `train_denoise` checkpoint declared as `train_seqdenoise` is
+missing two keys that schema defines --- the first refusal is "the probe cannot
+honour a setting it has no name for", the second is "each one would fall
+through to a default". Both are refusals, so naming the trainer is still a
+declaration that can be wrong:
+
+    python scripts/denoise_floor.py --trainer train_seqdenoise \
+        --checkpoint runs/seqgen/best.pt
+
+Nothing else about this script changes for the conditioned or the
+sequence-conditioned arm, and that is a result rather than a convenience: **the
+floor is weight-free, so neither the label nor the sequence can reach it.** The
+corruption, the crops and the two rescalings are the same functions on the same
+held-out split at the same sigma --- `scripts/train_seqdenoise.py` re-exports
+`train_denoise.corrupt` and `train_denoise.on_disk` by identity rather than
+defining its own --- which is exactly what makes those arms' `rmsd` comparable
+with the MVP's against one shared floor.
 """
 
 from __future__ import annotations
@@ -81,9 +96,12 @@ def _module(name: str):
     return module
 
 
-#: The two trainers whose checkpoints this script can honour. A closed set: the
-#: schema a checkpoint is checked against is a declaration, not a guess.
-TRAINERS = ("train_denoise", "train_conditioned")
+#: The trainers whose checkpoints this script can honour. A closed set: the
+#: schema a checkpoint is checked against is a declaration, not a guess. It
+#: grows by one name per *denoising* trainer and no further --- a trainer
+#: wrapping `scripts/train_egnca.py` has no `corrupt` and no sigma, so there is
+#: no floor of this shape to compute for `scripts/train_seqcond.py`.
+TRAINERS = ("train_denoise", "train_conditioned", "train_seqdenoise")
 
 
 def radius_of_gyration(x: torch.Tensor) -> torch.Tensor:

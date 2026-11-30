@@ -55,6 +55,16 @@ in both directions.
     python scripts/prior_fixed_point.py --trainer train_conditioned \
         --checkpoint runs/cond/best.pt
 
+`scripts/train_seqdenoise.py` is the third name and the two-way refusal is what
+makes it an addition rather than a loosening. Its schema is the denoiser's plus
+`residue_identity` and `sequence_edges`: a seqdenoise checkpoint declared as
+`train_denoise` records two keys that schema cannot name, and a `train_denoise`
+checkpoint declared as `train_seqdenoise` is missing two keys that schema
+defines. Neither runs. The rollout under that name is the *sequence-aware*
+sampler, because `SeqCondEGNCARule` raises rather than quietly supplying
+all-ones nodes, and a sample drawn with the sequence unset would be a sample
+from a different model than the one trained.
+
 **For a conditioned rule the registered comparison is the UNCONDITIONAL
 rollout**, so that is the default: `--label` is unset, the rule reads its
 learned unconditional row, and the number is paired with the refuted MVP's at
@@ -84,10 +94,14 @@ sys.path.insert(0, str(ROOT / "src"))
 from aanca.conditioned import FOLD_CLASSES, UNCONDITIONAL  # noqa: E402
 from aanca.conditioned import class_index, class_name  # noqa: E402
 
-#: The two trainers whose checkpoints this probe can honour. A closed set, for
-#: the reason in this module's docstring: the schema a checkpoint is checked
-#: against is a declaration and not a guess.
-TRAINERS = ("train_denoise", "train_conditioned")
+#: The trainers whose checkpoints this probe can honour. A closed set, for the
+#: reason in this module's docstring: the schema a checkpoint is checked
+#: against is a declaration and not a guess. Only *denoising* trainers belong
+#: here --- a trainer wrapping `scripts/train_egnca.py`, such as
+#: `scripts/train_seqcond.py`, has neither `prior_coordinates` nor
+#: `run_to_fixed_point`, because regeneration starts from a damaged native and
+#: not from the prior, which is the question this probe asks.
+TRAINERS = ("train_denoise", "train_conditioned", "train_seqdenoise")
 
 #: What `--label` accepts. The four classes plus the row that means "no class
 #: was given", which is the default and the registered comparison.

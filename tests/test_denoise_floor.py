@@ -92,7 +92,84 @@ def test_the_trainer_is_declared_and_defaults_to_the_denoiser():
         for action in floor.build_parser()._actions
         if action.dest == "trainer"
     }
-    assert choices == {("train_denoise", "train_conditioned")}
+    assert choices == {("train_denoise", "train_conditioned", "train_seqdenoise")}
+
+
+def test_a_seqdenoise_checkpoint_declared_as_the_denoiser_still_refuses():
+    """THE REFUSAL THE NEW NAME MUST NOT MAKE VACUOUS, first direction.
+
+    `residue_identity` and `sequence_edges` are settings
+    `scripts/train_denoise.py` has no name for, so a seqdenoise checkpoint read
+    against its schema cannot be honoured. Adding a name to `TRAINERS` buys
+    nothing if the wrong name is tolerated.
+    """
+    readout = _module("persistence_readout")
+    denoiser = _module("train_denoise")
+    seqdenoise = _module("train_seqdenoise")
+    with pytest.raises(readout.ProbeRefusal) as refusal:
+        readout.settings_from_checkpoint(
+            {"args": _recorded(seqdenoise.build_schema())},
+            denoiser.build_schema(),
+        )
+    assert "residue_identity" in str(refusal.value)
+    assert "sequence_edges" in str(refusal.value)
+
+
+def test_the_denoiser_s_checkpoint_declared_as_seqdenoise_also_refuses():
+    """Second direction: `runs/mvp/best.pt` is missing both keys.
+
+    A missing key is exactly where a silent default would enter, which is the
+    fault `docs/claims/a-probe-pointed-at-best-pt-silently-used-its-own-
+    defaults.md` records. So the refusal must fire here too, or naming
+    `--trainer train_seqdenoise` would quietly score the MVP as if it had been
+    given a sequence.
+    """
+    readout = _module("persistence_readout")
+    denoiser = _module("train_denoise")
+    seqdenoise = _module("train_seqdenoise")
+    with pytest.raises(readout.ProbeRefusal) as refusal:
+        readout.settings_from_checkpoint(
+            {"args": _recorded(denoiser.build_schema())},
+            seqdenoise.build_schema(),
+        )
+    assert "missing" in str(refusal.value)
+    assert "residue_identity" in str(refusal.value)
+    assert "sequence_edges" in str(refusal.value)
+
+
+def test_a_conditioned_checkpoint_declared_as_seqdenoise_refuses_too():
+    """And the two wrapping trainers do not read each other's checkpoints."""
+    readout = _module("persistence_readout")
+    conditioned = _module("train_conditioned")
+    seqdenoise = _module("train_seqdenoise")
+    with pytest.raises(readout.ProbeRefusal):
+        readout.settings_from_checkpoint(
+            {"args": _recorded(conditioned.build_schema())},
+            seqdenoise.build_schema(),
+        )
+
+
+def test_the_seqdenoise_declaration_is_honoured():
+    readout = _module("persistence_readout")
+    seqdenoise = _module("train_seqdenoise")
+    args = readout.settings_from_checkpoint(
+        {"args": _recorded(seqdenoise.build_schema())},
+        seqdenoise.build_schema(),
+    )
+    assert args.residue_identity is False
+    assert args.sequence_edges is False
+
+
+def test_the_seqdenoise_floor_is_the_denoiser_s_own_corruption():
+    """ONE floor across the arms, which is what makes the rmsds comparable.
+
+    The sequence reaches the rule, never the floor: `scripts/train_seqdenoise.py`
+    re-exports `corrupt` and `on_disk` by identity rather than defining its
+    own, exactly as `scripts/train_conditioned.py` does.
+    """
+    seqdenoise = _module("train_seqdenoise")
+    assert seqdenoise.corrupt is seqdenoise.denoise.corrupt
+    assert seqdenoise.on_disk is seqdenoise.denoise.on_disk
 
 
 def test_a_conditioned_checkpoint_declared_as_the_denoiser_still_refuses():

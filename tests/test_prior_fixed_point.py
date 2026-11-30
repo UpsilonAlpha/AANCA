@@ -91,7 +91,7 @@ def _recorded(schema) -> dict:
 
 
 def test_the_trainer_is_declared_and_defaults_to_the_denoiser():
-    """A closed set of two, and the MVP's trainer stays the default.
+    """A closed set, and the MVP's trainer stays the default.
 
     `runs/mvp/best.pt` is the checkpoint this probe was written for, so the
     command line that measures it must not grow a required flag.
@@ -104,7 +104,49 @@ def test_the_trainer_is_declared_and_defaults_to_the_denoiser():
         for action in probe.build_parser()._actions
         if action.dest == "trainer"
     }
-    assert choices == {("train_denoise", "train_conditioned")}
+    assert choices == {("train_denoise", "train_conditioned", "train_seqdenoise")}
+
+
+def test_a_seqdenoise_checkpoint_declared_as_the_denoiser_still_refuses():
+    """The same refusal as the conditioned arm's, for the two sequence keys."""
+    readout = _module("persistence_readout")
+    denoiser = _module("train_denoise")
+    seqdenoise = _module("train_seqdenoise")
+    with pytest.raises(readout.ProbeRefusal) as refusal:
+        readout.settings_from_checkpoint(
+            {"args": _recorded(seqdenoise.build_schema())},
+            denoiser.build_schema(),
+        )
+    assert "residue_identity" in str(refusal.value)
+    assert "sequence_edges" in str(refusal.value)
+
+
+def test_the_denoiser_s_checkpoint_declared_as_seqdenoise_also_refuses():
+    """And in the other direction, where a silent default would enter."""
+    readout = _module("persistence_readout")
+    denoiser = _module("train_denoise")
+    seqdenoise = _module("train_seqdenoise")
+    with pytest.raises(readout.ProbeRefusal) as refusal:
+        readout.settings_from_checkpoint(
+            {"args": _recorded(denoiser.build_schema())},
+            seqdenoise.build_schema(),
+        )
+    assert "missing" in str(refusal.value)
+    assert "residue_identity" in str(refusal.value)
+
+
+def test_the_seqdenoise_rollout_is_the_sequence_aware_sampler():
+    """What the probe reads off the module, and that it is not the bare one.
+
+    `SeqCondEGNCARule` raises rather than supplying all-ones nodes, so a
+    rollout through `train_denoise.run_to_fixed_point` would not be a sample
+    from the model that was trained. The prior and the split, by contrast, are
+    the denoiser's own objects by identity.
+    """
+    seqdenoise = _module("train_seqdenoise")
+    assert seqdenoise.run_to_fixed_point is seqdenoise.seqcond_fixed_point
+    assert seqdenoise.prior_coordinates is seqdenoise.denoise.prior_coordinates
+    assert seqdenoise.on_disk is seqdenoise.denoise.on_disk
 
 
 def test_a_conditioned_checkpoint_declared_as_the_denoiser_still_refuses():

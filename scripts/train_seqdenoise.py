@@ -160,6 +160,29 @@ def seqcond_fixed_point(rule, topo, *args, **kwargs):
         return _DENOISE_FIXED_POINT(rule, topo, *args, **kwargs)
 
 
+#: **What the probes read off a trainer module, re-exported rather than
+#: redefined.** ``scripts/denoise_floor.py`` and
+#: ``scripts/prior_fixed_point.py`` reach for ``corrupt``, ``on_disk``,
+#: ``prior_coordinates`` and ``run_to_fixed_point`` on whatever module
+#: ``--trainer`` names, and they never call :func:`install`, so a probe pointed
+#: here would otherwise find four attributes missing. Three of them are the
+#: denoiser's own objects, bound by identity, which is the statement that the
+#: corruption and the held-out split are the SAME functions the MVP's floor was
+#: computed with: the floor is weight-free, so the sequence cannot reach it any
+#: more than the label could. ``scripts/train_conditioned.py`` does exactly
+#: this, for exactly this reason.
+corrupt = denoise.corrupt
+on_disk = denoise.on_disk
+prior_coordinates = denoise.prior_coordinates
+
+#: **The exception, and it is the sequence-aware one on purpose.** A rollout is
+#: a measurement OF the rule, and ``SeqCondEGNCARule`` raises rather than
+#: quietly supplying all ones, so a probe sampling through the denoiser's bare
+#: sampler would be sampling from a different model than the one trained. See
+#: :func:`seqcond_fixed_point`.
+run_to_fixed_point = seqcond_fixed_point
+
+
 def install() -> None:
     """Replace the five globals. Separate from ``main`` so a test can assert it.
 
