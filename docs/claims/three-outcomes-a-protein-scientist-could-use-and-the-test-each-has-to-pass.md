@@ -1,0 +1,112 @@
+---
+type: claim
+status: open
+sources: [regrowth_dispersion.py, potts.py, generation_metrics.py, seqgen]
+---
+
+# Three outcomes of this work that a protein scientist could use, each stated as an artefact rather than a capability, and the test that decides whether it is about proteins or only about models
+
+Ulban, 1 Dec: *"list 3 concrete outcomes from this AANCA work useful to the
+field of protein science."*
+
+**The discipline this note holds itself to.** Most of what this project has
+produced is about *models*. A protein scientist already knows the peptide bond
+is 3.80 A; that a model which cannot see it fails is a fact about the model.
+So each outcome below has to survive one question: **does someone studying
+proteins learn something about proteins?** Two of the project's better results
+fail that test and are named at the end.
+
+## 1. A per-residue conformational-tolerance number, from structure alone, with no trajectory and no crystallographic B-factor
+
+**The artefact.** For each residue, the **basin radius**: the largest initial
+displacement from which the rule returns that residue to its starting
+conformation, in Angstroms. One number per residue, from one structure, by
+iterating a map.
+
+**Why it is protein science.** It is an estimate of local conformational
+tolerance -- which parts of a fold absorb perturbation and which do not. The
+existing routes to that quantity are an MD trajectory (expensive, force-field
+dependent) or an experimental B-factor (available only where there is a
+crystal, and conflating thermal motion with disorder, occupancy and refinement
+choices). A basin radius is neither: it is cheap, it is defined per residue,
+and it is computable on a predicted structure.
+
+**The test.** Spearman of per-residue basin radius against per-residue backbone
+B-factor, on held-out crystal structures. The project's own plan already names
+this as the first `experimental` evidence available anywhere under the thesis,
+and it has never been run
+([[regrowth-dispersion-measures-conformational-freedom]]).
+
+**What kills it.** A rule with no fixed point has no basin, and `conv 0/7` with
+`last_move` 0.16-0.49 A/step says the generation arms do not have one yet. This
+outcome is downstream of persistence and of nothing else.
+
+## 2. An explicit local potential over backbone conformational basins, in a form that can be read term by term
+
+**The artefact.** A fitted Potts model over discretised backbone states:
+per-residue fields `h_i` and per-pair couplings `J_ij`. `src/aanca/potts.py`
+already carries exactly this shape and is agnostic to what the states are --
+built for 20 amino acids, it fits K Ramachandran basins unchanged, and
+`backbone.measure_backbone_torsions` supplies the discretisation input.
+
+**Why it is protein science.** `|J_ij|` answers *which neighbours constrain
+this residue's conformation, and how strongly* -- a readable, ablatable
+statement about a specific fold, not a hidden state to be probed. Summed over
+a loop it gives **conformational entropy**, which is pre-organisation as a
+computable quantity rather than a narrative. That turns the binder hypothesis
+into a prediction: a pre-organised CDR is one whose residues are strongly
+coupled.
+
+**The test.** Fit it for the CDR loops of free-versus-bound antibody pairs
+where the conformational change on binding is known, and ask whether coupling
+strength separates the loops that reorganise from the loops that do not. That
+is a prediction a designer can act on before synthesis.
+
+**What kills it.** The couplings coming out flat, or the ensemble they are
+fitted to being a delta function -- which the current objective actively
+produces, since it is trained toward one native
+([[destruction-and-regrowth-yields-a-local-statistical-potential]]).
+
+## 3. A quantitative statement about distance-based objectives that applies beyond this project
+
+**The artefact.** Two numbers and a consequence, and the first two are already
+measured.
+
+  * At `crop_size = 128`, the chain's 127 bonded pairs are **1.56 %** of the
+    8,128-pair set. An all-pairs distance objective therefore weights the
+    peptide bond at `O(1/N)` and the long-range pairs at `O(1)`.
+  * Our samples read **CA-CA sd 5.128 A** against a natural 0.043, with 96 % of
+    bonds outside 3.80 +/- 0.10, *while the loss falls*
+    ([[supplying-the-sequence-moves-the-bond-length-and-the-clash-rate-but-not-the-bond-distribution]]).
+  * P-SEA's helix windows are `d3` 5.3 +/- 0.5 A and `d4` 6.4 +/- 0.6 A, so a
+    chain with that spread **cannot** register secondary structure, in either
+    hand ([[the-rule-cannot-prefer-a-hand-but-that-is-not-why-there-is-no-secondary-structure]]).
+
+**Why it is protein science rather than a note about our loss.** Pairwise
+distance objectives are used widely in structure prediction and design, and the
+`O(1/N)` dilution is a property of the objective, not of this architecture: any
+method optimising all-pairs distances under-weights chain geometry by the same
+factor, and gets worse as the protein gets longer. The chain is where
+secondary structure comes from, so the dilution has a structural consequence
+and we can state its size.
+
+**The test.** That the ordering is causal rather than correlational: an
+objective whose terms are local by construction should fix the bond
+*distribution* -- not its mean, which cancellation already supplies -- and
+secondary structure should become possible. If local supervision leaves the
+bond distribution unchanged, the `O(1/N)` story is wrong.
+
+## And two results that do NOT pass the test, named so they are not oversold
+
+  * **"A local rule fails to generate because it cannot represent the peptide
+    bond."** Our strongest clean experiment, and it is about models. A protein
+    scientist learns nothing about proteins from it; it belongs in the methods
+    argument ([[the-architecture-turns-protein-structure-questions-into-ablations-with-controls]]).
+  * **"A distance-based objective cannot select a hand."** True, derived from
+    one line, and not news: a distance matrix determines a structure only up to
+    reflection, which is textbook. What is ours is noticing it applies here,
+    not the fact.
+
+## supports
+
+- [[a-local-per-residue-rule-can-build-a-protein-backbone]]
