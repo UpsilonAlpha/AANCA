@@ -94,6 +94,90 @@ the local energy build, which works in coordinate space from raw geometry and
 is handed nothing -- now a measured point in favour of that choice rather than
 a preference.
 
+## PRIOR ART FOUND, and it improves the protocol: condition on the baseline rather than running it beside
+
+The RFD4-Proteina session finished the check it opened after this project
+narrowed its architectural claim, and the verdict is **"textbook, here is the
+textbook"**. Reported by them from primary sources; **this project has not read
+the papers and nothing below is cited until it has.**
+
+### The attributions, as they report them
+
+  * **The matched-difficulty positive control is *assay sensitivity*, ICH E10**
+    -- a regulatory guideline since 2000, defining it as the ability to
+    distinguish an effective treatment from an ineffective one, and stating the
+    asymmetry almost verbatim: a demonstrated superiority *certifies its own*
+    assay sensitivity, while a successful non-inferiority trial or an
+    unsuccessful superiority trial does not. Its three-arm design (test, active
+    control, placebo) is structurally the two-arm design, and the
+    matched-magnitude refinement is a **spike-in control of known effect size**
+    from the wet-lab literature. Older than machine learning.
+  * **Belinkov, *Computational Linguistics* 48(1) 2022, §4.1** is the canonical
+    control inventory -- majority baselines, simpler representations,
+    random-encoder baselines, skylines, control tasks, control functions,
+    control datasets -- and contains **no positive control of this kind** and
+    no rule about computing baselines regardless of outcome.
+  * **Hewitt & Liang 2019** is the paper this project named, and the sign error
+    is confirmed from the source: random labels, learnable only by
+    memorisation, good probe scores **low**. Selectivity maps onto their
+    **nulls**, not onto the positive control.
+  * **Recomputing a permutation null per feature set is definitional**, not a
+    guard (Ojala & Garriga, JMLR 2010). Worth keeping as a rule here; it is not
+    a finding, and claiming it invites the correct reply that it is the only way
+    to run one.
+
+### The citation that changes what this project should build
+
+**Hewitt, Ethayarajh, Liang & Manning, "Conditional probing: measuring usable
+information beyond a baseline" (EMNLP 2021)** asks the weak-versus-superfluous
+question directly, and answers it with a **single conditional V-information
+quantity** rather than two side-by-side numbers.
+
+**So the registered naive-baseline protocol here is superseded before it was
+implemented.**
+[[seven-geometric-features-beat-their-latent-reader-so-the-naive-baseline-is-unconditional-here]]
+registers it as *"the per-residue energy must be checked against a
+clash-plus-bond-deviation predictor of the same ordering"* -- two Spearman
+numbers, compared. The better form is to **condition on the baseline**: ask how
+much usable information `e_i` carries **beyond** clash and bond deviation, and
+get one number that needs no argument about which of two statistics to believe.
+That also disposes of the problem the other project hit, where its naive
+baseline lost on one statistic and won on the other and the reading depended on
+which was quoted.
+
+**The capacity-versus-triviality distinction survives**, but that paper
+formalises the triviality half more sharply than either of us did, and a
+referee who knows the literature reaches for it within a paragraph.
+
+**This is what deferring the implementation bought.** The probe was not written,
+so the refinement arrives before the code rather than after it -- and the
+refinement is substantial rather than cosmetic.
+
+### Two strands unverified, and the one that matters here is theirs-to-ours
+
+They flagged both rather than asserting them: whether Goergen et al.'s *Same
+Analysis Approach* (NeuroImage 2018) recommends a known-signal positive control
+anywhere in its full text; and **whether the protein-representation
+benchmarking literature -- TAPE, FLIP, ProteinGym-style work -- already
+contains matched-perturbation controls.**
+
+**The second is now this project's to settle, not theirs.** Their project is
+closed and this one is not, and that strand is the one that matters for a
+structural-biology venue. Until it is read, the "not in this field" half of any
+claim here is **unestablished** and must not be written as though it were
+checked.
+
+### What this leaves as anyone's contribution, and it is small
+
+An instantiation of assay sensitivity for structural-representation probing,
+plus writing down that the trivial baseline is computed **unconditionally** --
+which their search could not find stated anywhere and which Belinkov actively
+declines to mandate. Folklore written down: a sentence in a methods section,
+not a protocol. **The framing to refuse is "novel evaluation design"**, and
+they say they would have let it stand had this project not asked for a
+reference.
+
+
 ## supports
 
 - [[the-local-energy-build-registered-before-it-runs]]
