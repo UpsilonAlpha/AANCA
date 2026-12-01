@@ -259,6 +259,88 @@ steps from the Gaussian prior is meaningless when Tweedie's step is `sigma^2`
 and the prior sits at no sigma in the band.
 
 
+## RETRACTED, same day: the gate reading was never void, and +1.632 stands as measured
+
+The section above says the gate reading does not measure this arm because the
+probe rolls an energy checkpoint through the pairwise objective. **That is
+wrong**, and commit `0551dc5`'s subject carries the error. Checked on the
+loaded checkpoint rather than inferred:
+
+  * `LocalEnergyEGNCARule` **deletes** `phi_x` -- `hasattr(rule, "phi_x")` is
+    `False`, `local_energy` is `True`, `phi_e` present, 6,432 parameters. There
+    is no emitted-displacement path left in the object to roll out through.
+  * The rollout is `egnca_rollout(rule, ...)` on **both** paths, and the rule's
+    `forward` **is** `-grad E` by autograd -- it enters `torch.enable_grad()`
+    itself, so the probe's outer `no_grad` does not disable it.
+  * What `install()` adds to the rollout path is a `rule.sequenced_on(topo)`
+    wrapper the probe already entered, plus two keys that **only select a
+    loss**.
+
+So the *objective* was the denoiser's; the **field being integrated was the
+energy rule's throughout**. The arm's score-matching loss never entering the
+table is a property of the design, not a defect -- the probe's columns are its
+own geometry by construction. After the fix the energy arm's numbers are
+**bit-identical to before it**, +1.632 included, which is the proof that
+nothing was being mismeasured.
+
+**What the fix is worth, stated honestly:** before it, nothing *guaranteed* the
+arm's rollout, and a future wrapper whose `install()` did change the dynamics
+would have been silently ignored. It buys a guarantee, not a corrected number.
+The no-op property is now asserted bit-exactly for `train_seqdenoise`,
+`train_conditioned` and `train_energy` alike, and `rule` is read off
+`score(rolled.ca)` -- the probe's own closure -- rather than off `terms.rmsd`,
+with the divergence test moved from `terms.total` (which was *a different test
+per arm*, since the energy arm's loss is a dimensionless residual) to
+`torch.isfinite(rolled.ca)`.
+
+**Two further premises of mine that were wrong**, both in the brief: `start
+14.825 / centroid 11.183 / oracle_scale 10.303` are `denoise_floor.py`'s three
+summary lines and **not** `sigma_breakdown.py` numbers -- that probe reports per
+bin and no row of it is 14.825; and `train_conditioned` has **no** `install()`
+at all, being a full trainer rather than a wrapper, so there was never an
+analogous gap for it.
+
+### So the gate reading, which is now a reading
+
+    smallest sigma bin, mean sigma 0.606, n 6, diverged 0
+    start           1.043
+    oracle_scale    1.041
+    rule            2.674
+    rule - oracle  +1.632        FAILS, and the weak form fails too
+    CA-CA mean      2.917 A
+    bond outliers   1.0000
+
+Across four bins `rule - oracle` is `+1.632 / +1.299 / +0.689 / -0.052` and the
+outlier fraction `1.0000 / 1.0000 / 1.0000 / 0.9987`.
+
+**This is not a verdict and must not be quoted as one**: 300 updates on 24
+structures, and `best.pt` selected on the DSM loss rather than on rmsd. It is
+the registered number at smoke scale, which is a different object from the
+registered number. **The verdict needs the full 20,000-update run.**
+
+### The naive baseline fired and is degenerate, which the agent said rather than hid
+
+Per bin, Spearman against `rule - oracle`: bond mean **-1.000**,
+`|bond mean - 3.803|` **+1.000**, outlier fraction +0.775. Perfect recovery --
+**and worthless**, because the bins are ordered by sigma by construction and
+`sigma` itself gives -1.000, so *any* quantity monotone in sigma reproduces the
+ordering. Four bins, no power. **Not the registered baseline firing.**
+
+Pooled per crop, n = 24, which has some power: bond mean **-0.312**, outlier
+fraction +0.316, against sigma's **-0.958**. So most of the per-crop variation
+in `rule - oracle` is sigma and bond deviation adds little beyond it.
+
+**And the registered form is per-residue, not per-bin.** The requirement in
+[[seven-geometric-features-beat-their-latent-reader-so-the-naive-baseline-is-unconditional-here]]
+is that **`e_i`'s** ordering be checked against a clash-plus-bond-deviation
+predictor -- a different probe, needing `per_residue_energy` over the held-out
+crops, a per-residue clash count and `|CA-CA - 3.803|` term, both of their
+statistics (median over structures **and** pooled, since the naive baseline won
+on one and lost on the other), and **termini excluded or stratified**, because
+`k = 24` perception is truncated at chain ends. That probe is not written and
+is sequenced after a full-budget checkpoint exists to run it on.
+
+
 ## supports
 
 - [[the-address-requirement-is-made-by-the-coordinate-loss-and-a-local-energy-removes-it]]
