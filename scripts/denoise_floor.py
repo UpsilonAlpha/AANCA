@@ -114,6 +114,40 @@ def rescaled(x: torch.Tensor, factor: float) -> torch.Tensor:
     return centre + (x - centre) * factor
 
 
+#: The radial factors `oracle_rescaling` searches: 0.0125 to 2.0 in steps of
+#: 0.0125. A grid rather than a solve, because the quantity being minimised is
+#: a Kabsch RMSD and not a closed form, and because the grid is what the first
+#: version of this floor searched -- the constant is factored out so the two
+#: scripts that read this floor search the *same* grid rather than two.
+ORACLE_FACTORS = tuple(i / 80.0 for i in range(1, 161))
+
+
+def centroid_factor(start: torch.Tensor, target: torch.Tensor) -> float:
+    """The scalar that makes ``start``'s radius of gyration match ``target``'s.
+
+    One number about the answer -- its size -- and no model at all.
+    """
+    return float(radius_of_gyration(target)) / max(
+        float(radius_of_gyration(start)), 1e-9
+    )
+
+
+def oracle_rescaling(start: torch.Tensor, score) -> tuple[float, float]:
+    """``(best_rmsd, best_factor)`` over :data:`ORACLE_FACTORS`.
+
+    ``score`` is a callable from coordinates to an RMSD, supplied by the caller
+    so this function knows nothing about superposition conventions. The result
+    is an upper bound on everything a pure radial rescaling can do, so a rule
+    that does not beat it has learned no angular information whatsoever.
+    """
+    best, best_factor = float("inf"), None
+    for factor in ORACLE_FACTORS:
+        value = score(rescaled(start, factor))
+        if value < best:
+            best, best_factor = value, factor
+    return best, float(best_factor)
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--checkpoint", default="runs/mvp/best.pt")
