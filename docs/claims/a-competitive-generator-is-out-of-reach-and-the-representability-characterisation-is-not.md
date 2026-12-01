@@ -110,6 +110,29 @@ would be refuted by the first designability column.
 If 1 holds, reason 1 above weakens and the question becomes how far width has
 to rise. If it does not, the characterisation is the result.
 
+## DECIDED 1 Dec: keep the widths
+
+Ulban, asked which of the two the project spends: *"keep the widths."*
+
+So `hidden_dim = 16` and `message_dim = 32` stay, the parameter count stays
+near 5,920, and **reason 3 above is now a standing condition rather than an open
+question.** The consequences follow without further argument:
+
+  * Parity with a cofolding diffusion model is **off the table**, not deferred.
+    A designability column is not a goal of this project and should not appear
+    in its claims.
+  * The deliverable is the characterisation in "What is in reach" above, and
+    the project's success criteria have to be restated in those terms rather
+    than in RMSD against a generator's.
+  * A later width rise is a different project, and reviving it would void
+    every ablation taken at these widths, because ablatability at width 16 is
+    the thing being bought.
+
+What this does **not** settle is whether the characterisation is itself
+interesting, which is the next question and is answered in
+[[the-architecture-turns-protein-structure-questions-into-ablations-with-controls]].
+
+
 ## supports
 
 - [[a-local-per-residue-rule-can-build-a-protein-backbone]]
