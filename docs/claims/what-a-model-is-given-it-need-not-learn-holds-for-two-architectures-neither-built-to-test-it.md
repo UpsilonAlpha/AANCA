@@ -38,6 +38,13 @@ collapse -- distinct in mechanism (there the decoder is strong enough alone;
 here it is *conditioned on the very variable*) but not a new idea. Claiming the
 principle would be claiming something the field has.
 
+**And in RFD4's case the conditioning is very likely deliberate design rather
+than a defect** -- their own qualification, and it matters for how this is
+stated. Handing the decoder the CA trace is a reasonable thing to do if you
+want a latent that describes local structure. Nothing here is a criticism of
+that choice. **The failure is in the evaluation**, not in the architecture: it
+is benchmarking such a latent on a task whose answer the decoder already had.
+
 **What is ours is the two quantified instances, and the form they take for a
 protein audience is a warning about evaluation:** if a structural
 representation is benchmarked on a task whose answer was available to the
@@ -81,11 +88,20 @@ Theirs, unprompted, and it is four-part rather than one:
   * the **non-inflating nulls** were their guard;
   * the reading that makes those nulls load-bearing was this project's.
 
-**The second bullet is the one to act on here.** The single most consequential
-methodological act in that project was a subagent exceeding its brief to
-compute a control its brief had made conditional. Every brief this project
-sends must ask for controls **unconditionally**, so that the decisive number
-does not depend on an agent's judgement to override the instruction.
+**The second bullet is the one to act on here**, and they then sharpened it
+into the rule itself. Their instruction read *"condition on any clearing
+result: report it beside a cheap steric baseline"*, and on inspection that is
+backwards:
+
+> **A control is needed most when the result fails, which is precisely when an
+> outcome-gated brief omits it.**
+
+So it was not a lucky break from an agent's judgement -- the instruction,
+followed exactly, would have left them with 0.221 against 0.70, a defensible
+sentence about needing a better reader, and some 600 worker-hours spent proving
+otherwise. **Standing rule here, not a note on one project: controls and naive
+baselines are listed as required outputs with no outcome gating, ever**, so the
+decisive number never depends on an agent choosing to override its brief.
 
 ## supports
 
