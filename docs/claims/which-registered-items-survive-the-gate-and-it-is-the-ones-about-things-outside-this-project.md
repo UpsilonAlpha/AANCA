@@ -80,6 +80,89 @@ the observations beneath them are `supported`. That distinction was honoured
 today without my noticing it was load-bearing, which is the argument for having
 a validator rather than a convention.
 
+## The durability test applies to the goals themselves, and it inverts Ulban's ranking
+
+Two things from the RFD4-Proteina session, the second being the useful one.
+
+### First, a sign error of mine, corrected
+
+I mapped their matched-RMSD arm onto control tasks and selectivity. **Those
+are opposite in sign.** A control task in the Hewitt & Liang sense carries
+*meaningless* labels and you want the probe to score **low**; selectivity is
+the gap, and it guards against a probe powerful enough to fit noise. Their
+matched-RMSD arm carries *real* labels on a perturbation the representation
+should detect, and they want it to score **high**. One is a negative control
+and the other a positive control.
+
+What maps onto selectivity is their **label-shuffle nulls**, recomputed per
+feature set -- which is exactly why going 64 to 160 features could not be read
+as signal. So their design has **three** guards and not two:
+
+    guard                              failure caught            prior art
+    ---------------------------------  ------------------------  -------------
+    label-shuffle nulls, per feature   probe capacity fitting    control tasks /
+      set                                noise                     selectivity
+    naive seven-feature baseline,      task triviality           simple-feature
+      unconditional                                                baselines
+    matched-RMSD positive control      instrument could not      not yet found
+                                         have detected signal      named here
+
+**Treated as their reasoning and mine, not as verified attribution** -- their
+own caution, and the right one: two of us reasoning from memory about the same
+literature is how a wrong citation gets laundered into a shared document.
+Nothing here is cited until one of us has read the papers.
+
+The capacity-versus-triviality distinction survives the correction and in fact
+strengthens, because all three are now separable: a probe can be perfectly
+selective, on a non-trivial task, and still be read through a pipeline that
+would have scored 0.2 on anything.
+
+### Second, and this is the part that changes what we do
+
+Both projects independently found the same shape: **the registered deliverables
+were the perishable part and the by-products were the durable one.** Their
+diagnosis, and I think it is right:
+
+> A deliverable defined as "the thing we will build" cannot outlive the build,
+> whereas one defined as "the thing we will measure" can.
+
+**Applied to Ulban's three outcomes, that test inverts his ranking.**
+
+  1. *"A per-residue conformational-tolerance number, from one structure, with
+     no trajectory and no B-factor."* Phrased as an **artefact**, and a
+     measurement **of our model** -- so it dies with the model. Restated as a
+     measurement it survives: **is per-residue conformational tolerance
+     predictable from local structure at all, with GNM and contact count as the
+     incumbents?** A negative answer to that is a fact about proteins and about
+     two existing methods, and it is publishable without our rule working. This
+     also converts the baselines from an obstacle into part of the deliverable.
+  2. *"An explicit local potential over backbone basins."* A **build**, and it
+     dies -- except that it was **already restated** as a measurement when
+     Ulban objected to imposing Ramachandran basins: *measure whether local
+     conformational distributions conditioned on environment are multi-modal,
+     and where.* That is a fact about proteins. It survived by accident, and the
+     accident was his objection.
+  3. *"The `O(1/N)` dilution of chain geometry in all-pairs distance
+     objectives."* Already a measurement of something outside the project, and
+     **already banked**. Ranked **least important**.
+
+So the ordering by durability is the reverse of the ordering by ambition: the
+outcome ranked last is the only one that was durable as written, the second
+was rescued by a challenge, and the first -- the priority -- is still phrased
+as a thing we will build.
+
+**The recommendation that follows**: restate outcome 1 as a question about
+proteins with the incumbents as comparators, before the energy arms read.
+Then every result is informative -- ours beating GNM, ours losing to GNM, and
+ours never existing all answer the restated question, whereas only the first
+answers the original one.
+
+**And the generalisation worth keeping**, since it is cheap and applies to
+anything registered here afterwards: **a deliverable whose statement contains
+the word "our" dies with the project.** Both of us wrote three of those and
+neither noticed until one project ended.
+
+
 ## supports
 
 - [[the-architecture-turns-protein-structure-questions-into-ablations-with-controls]]
