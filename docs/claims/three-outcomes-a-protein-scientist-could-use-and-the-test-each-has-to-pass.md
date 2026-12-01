@@ -146,6 +146,65 @@ dropped rather than reproduced worse**, and outcome 2 becomes the whole of the
 protein-science case.
 
 
+## CONCEDED 1 Dec: the discretisation is an engineered feature and outcome 2 is mis-specified
+
+Ulban, pressing the question a third time: *"why are explicit sparse couplings
+over discrete backbone states actually useful? ... it seems like you're
+imposing constraints on something that should be learned again."*
+
+**He is right and the three bullets above do not answer it.** They say what a
+coupling matrix is good for; they do not justify **discrete**, which is the
+part that is imposed.
+
+**And the global form of the question is textbook.** That backbone dihedrals
+are multi-modally distributed -- the alpha region, the beta region, the
+left-handed alpha region -- is Ramachandran, 1963. Choosing K Ramachandran
+basins imports that known structure as a modelling prior. So "has this not
+already been tested" is fair: the global answer is yes, long ago, and not by us.
+
+**The honest justification is conditional, and it is a measurement we have not
+made.** Discrete sparse couplings are useful in exactly one circumstance: when
+a residue's conformational distribution **conditioned on its fixed
+environment** is multi-modal.
+
+  * If that distribution is **unimodal**, a Gaussian or harmonic model is
+    sufficient and strictly cheaper. A covariance block, or a GNM inverse, has
+    the same content with one parameter
+    ([[the-incumbent-for-both-top-outcomes-is-an-elastic-network-model-and-the-record-never-names-it]]),
+    and a Potts model over imposed basins is more parameters for no more
+    information.
+  * If it is **multi-modal**, the harmonic model is not merely coarser, it is
+    **wrong there** -- and saying which residues those are is a protein-science
+    statement: *this region is switch-like rather than floppy.* That is the
+    whole of the case, and it is unmeasured.
+
+## So the deliverable is restated
+
+**Not** "fit `potts.py` over K Ramachandran basins". That is the engineered
+version, and it decides the answer in the setup.
+
+**Instead**: measure, per residue, whether the local conformational
+distribution conditioned on a fixed environment is multi-modal, and where --
+with the number of modes falling out of the data rather than chosen. A discrete
+coupling model earns its place only where multi-modality is found, and then K
+is **measured**, not picked.
+
+This is cheaper as well as more honest: a modality readout on an ensemble is a
+far smaller object than a fitted Potts model, and it is the thing that decides
+whether the Potts step is worth taking at all.
+
+**And it retires an argument this record has been leaning on.** That
+`src/aanca/potts.py` already exists, is alphabet-agnostic and would fit
+backbone basins unchanged has been cited repeatedly as support for the
+programme. It is not support. Having the code is why the discretisation looked
+free; it is no evidence that the discretisation is right, and citing it that way
+is how an available tool turns into a research design.
+
+**The prerequisite is unchanged.** Modality needs an ensemble, an ensemble needs
+the native to be an attractor, and it is not one
+([[the-rule-damages-a-near-native-start-so-the-native-is-not-an-attractor-and-the-sigma-band-is-why]]).
+
+
 ## supports
 
 - [[a-local-per-residue-rule-can-build-a-protein-backbone]]
