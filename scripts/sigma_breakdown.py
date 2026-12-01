@@ -76,12 +76,25 @@ THE BASELINES ARE NOT REIMPLEMENTED. `centroid`, `oracle_scale` and the factor
 grid are imported from `scripts/denoise_floor.py` (`centroid_factor`,
 `oracle_rescaling`, `rescaled`, `ORACLE_FACTORS`), so the floor this probe
 compares against *is* that script's floor and a change to one moves both. The
-rule's rollout is `scripts/train_denoise.py`'s own `denoise_objective`, entered
-through its documented `resume_from` path so that the rule starts from the
-**same** corrupted coordinates the baselines were computed on -- letting the
+rule's rollout is the **named arm's own** objective -- `--trainer`'s `install()`
+is called, so a wrapping trainer's dynamics reach the rollout -- entered through
+the denoiser's documented `resume_from` path so that the rule starts from the
+**same** corrupted coordinates the baselines were computed on; letting the
 objective draw its own corruption would pair the rule's RMSD with a different
 noise realisation than the oracle's, and at these bin populations that
 difference is larger than the effect being measured.
+
+**THE ROLLOUT IS THE ARM'S AND THE METRIC IS NOT.** These are two decisions and
+conflating them breaks the probe in one direction or the other, so they are
+separated explicitly in :func:`main` and the comment there is part of the fix.
+An arm must be rolled out as itself, or the table measures a model nobody
+trained. And every arm must be *scored* by one yardstick, or `rule - oracle`
+stops being comparable between arms -- which is the entire reason the column
+exists. So: `install()` the named trainer, then compute `start`, `centroid`,
+`oracle_scale`, `rule` and the bond columns from the rolled-out coordinates with
+this file's own `score()` and `scripts/generation_metrics.py`'s own
+`ca_bond_lengths`. Nothing off the objective's `terms` is a column; the two
+numbers read off it are printed at the bottom as cross-checks.
 
 **`--trainer` IS DECLARED AND NEVER DETECTED**, and the schema mismatch
 refuses in both directions, for the reason recorded in
@@ -133,19 +146,33 @@ from aanca.fape import backbone_rmsd_on  # noqa: E402
 #: same reason: the schema is a declaration and not a guess. Only *denoising*
 #: trainers belong here -- a trainer wrapping `scripts/train_egnca.py` has no
 #: `corrupt` and no sigma band, so there is no band of this shape to bin.
-#: ``train_energy`` is here because the rollout it measures is the SAME rollout:
-#: this probe reads the objective off `base = getattr(trainer, "denoise",
-#: trainer)` and never calls that trainer's `install()`, so an energy checkpoint
-#: is rolled out through `scripts/train_denoise.py`'s own `denoise_objective`
-#: and priced by its own pairwise restraint. The score-matching loss that trained
-#: the weights does not enter the table at all, which is what makes the
-#: `rule - oracle` column comparable with every other arm's.
+#: ``train_energy`` is here because the rollout it measures IS a rollout of this
+#: shape -- see :data:`LOSS_ONLY_SWITCHES` and the ROLLOUT/METRIC split in
+#: :func:`main` for which half of that trainer the probe enters and which half
+#: it refuses to let anywhere near the columns.
 TRAINERS = (
     "train_denoise",
     "train_conditioned",
     "train_seqdenoise",
     "train_energy",
 )
+
+#: **Keys an arm's `objective_kwargs` carries that choose a LOSS and define no
+#: rollout**, forced off here so that the installed objective is entered on its
+#: rollout path.
+#:
+#: `score_matching = True` is `scripts/train_energy.py`'s: it prices **one**
+#: step against ``(x_clean - x_noisy) / sigma**2`` and *refuses* `resume_from`
+#: outright, because a score target needs a sigma and a pool entry carries none.
+#: There is therefore no multi-step trajectory on that path for this probe to
+#: bin. That trainer's own `rmsd`, `start`, `anchor`, `window` and `move`
+#: readouts are obtained by doing exactly what this constant does -- turning the
+#: switch off and entering the denoiser's rollout from the same corrupted start
+#: -- so forcing it off is not a workaround around the arm, it is *naming the
+#: arm's own readout path*. Turning it off is what makes an energy checkpoint
+#: measurable at all; what makes the number comparable is the METRIC half of the
+#: split in :func:`main`, which is a separate statement.
+LOSS_ONLY_SWITCHES = {"score_matching": False}
 
 #: What the bond columns are read AGAINST: `scripts/generation_metrics.py
 #: --natural` over 40 natural structures. Printed in the header rather than
@@ -226,10 +253,46 @@ def main() -> int:
     floor = _module("denoise_floor")
     metrics = _module("generation_metrics")
     trainer = _module(options.trainer)
+
+    # ------------------------------------------------------------------
+    # TWO THINGS ARE DECIDED HERE AND THEY ARE NOT THE SAME DECISION.
+    # The next person will re-conflate them, so they are separated in code
+    # and the separation is the comment.
+    #
+    # (1) THE ROLLOUT MUST BE THE ARM'S OWN. A wrapping trainer does not
+    #     define its dynamics by being imported: it defines them in
+    #     `install()`, which replaces `denoise_objective` (and the kwargs
+    #     that reach it) on the denoiser module. A probe that reads
+    #     `base.denoise_objective` without calling `install()` measures
+    #     whatever the LAST import happened to leave there -- for
+    #     `train_energy` that is the denoiser's own objective, entered with
+    #     the denoiser's own kwargs, so the arm's `sequenced_on` wrapper and
+    #     its two extra keys never reach the rollout. Install first, then
+    #     read. An arm is rolled out as itself or it is not measured.
+    #
+    # (2) THE METRIC MUST NOT BE THE ARM'S OWN. `rule - oracle` exists to be
+    #     compared BETWEEN arms, and a column computed by each arm's own
+    #     objective is a column of different quantities with one heading.
+    #     So `start`, `centroid`, `oracle_scale`, `rule` and the bond
+    #     columns below are all computed from the rolled-out coordinates by
+    #     THIS file's `score()` and by `scripts/generation_metrics.py`'s
+    #     `ca_bond_lengths` -- one yardstick, applied to whatever each arm's
+    #     rollout produced. Nothing off `terms` enters the table; the two
+    #     numbers that are read off it (`start_rmsd`, `rmsd`) are printed at
+    #     the bottom as a CROSS-CHECK against the probe's own and are not
+    #     columns.
+    #
+    # (1) and (2) pull in opposite directions and both are load-bearing: (1)
+    # alone would let each arm score itself, (2) alone would score every arm
+    # as the MVP.
+    # ------------------------------------------------------------------
+    installed = hasattr(trainer, "install")
+    if installed:
+        trainer.install()
     #: The denoiser underneath whichever wrapper was named. Both wrappers hold
-    #: it as `denoise`, and reading the objective and its settings off it is
-    #: what makes the rollout here the MVP's rollout with the wrapper's inputs
-    #: rather than a fourth code path.
+    #: it as `denoise`; after `install()` above, the objective and kwargs read
+    #: off it are the WRAPPER's, which is the point of reading them here rather
+    #: than opening a fourth code path.
     base = getattr(trainer, "denoise", trainer)
     device = torch.device(options.device)
 
@@ -264,12 +327,28 @@ def main() -> int:
         row_name = class_name(row)
     sequenced = hasattr(rule, "sequenced_on")
 
+    # ROLLOUT, half (1): the installed arm's kwargs, with the loss-only
+    # switches forced off so the installed objective is entered on its rollout
+    # path. See :data:`LOSS_ONLY_SWITCHES`.
     kwargs = base.objective_kwargs(args)
+    forced = {k: v for k, v in LOSS_ONLY_SWITCHES.items() if k in kwargs}
+    kwargs = kwargs | forced
+    rollout_note = (
+        "the arm's own objective, after its install()"
+        if installed
+        else "the denoiser's own objective (this trainer installs nothing)"
+    )
+    if forced:
+        forced_note = ", ".join(f"{k}={v}" for k, v in forced.items())
+        rollout_note += f", entered with {forced_note} (loss-only switch)"
     params = sum(p.numel() for p in rule.parameters())
     lo_hi = " ".join(f"{e:.3f}" for e in edges)
     print(
         f"checkpoint  {path}  update {state.get('update')}  params {params}\n"
         f"trainer     scripts/{options.trainer}.py  (declared, not detected)\n"
+        f"rollout     {rollout_note}\n"
+        "metric      THIS probe's own geometry for every column, every arm: "
+        "one yardstick\n"
         + (f"label       {row_name} (row {row}), the registered row\n" if conditioned else "")
         + (
             "sequence    rolled out inside rule.sequenced_on(topo)\n"
@@ -359,9 +438,21 @@ def main() -> int:
                     ),
                     **kwargs,
                 )
-            if terms.rmsd is None or not torch.isfinite(terms.total):
+            # METRIC, half (2). Divergence is decided on the ROLLED
+            # COORDINATES and not on `terms` -- `terms.total` is the arm's own
+            # loss (the energy arm's is a dimensionless score residual), so a
+            # finiteness test on it is a different test per arm, and
+            # `terms.rmsd` is `None` by the denoiser's contract on a path this
+            # probe does not take. `rolled.ca` is the same object in every arm.
+            if not bool(torch.isfinite(rolled.ca).all()):
                 diverged += 1
                 continue
+
+            # ...and so is `rule`: scored by THIS file's `score()`, the same
+            # call that produced `start`, `centroid` and `oracle_scale` above,
+            # rather than read off `terms.rmsd`. It was read off `terms.rmsd`
+            # before; the objective's own number is kept below as a cross-check.
+            rule_rmsd = score(rolled.ca)
 
             trace = rolled.ca.detach().cpu().numpy()
             bonds = metrics.ca_bond_lengths(trace)
@@ -375,8 +466,9 @@ def main() -> int:
                     "centroid": centroid,
                     "oracle_scale": oracle,
                     "oracle_factor": oracle_factor,
-                    "rule": terms.rmsd,
-                    "angular": terms.rmsd - oracle,
+                    "rule": rule_rmsd,
+                    "rule_from_objective": terms.rmsd,
+                    "angular": rule_rmsd - oracle,
                     "ca_ca_mean": float(bonds.mean()),
                     "ca_ca_outlier_fraction": float(
                         np.mean((bonds < window_lo) | (bonds > window_hi))
@@ -432,9 +524,25 @@ def main() -> int:
         ),
         default=float("nan"),
     )
+    # The other half of the same check, and the one the METRIC split made
+    # possible: `rule` is now the probe's own number, so the arm's objective's
+    # `rmsd` is free to be compared against it. A non-zero difference means the
+    # arm prices its rollout's output on geometry of its own, which is exactly
+    # what must not reach a cross-arm column -- it is reported, not corrected.
+    rule_drift = max(
+        (
+            abs(c["rule"] - c["rule_from_objective"])
+            for r in rows
+            for c in r["crops"]
+            if c["rule_from_objective"] is not None
+        ),
+        default=float("nan"),
+    )
     print(
         f"\n`start` here against the objective's own start_rmsd on the same "
         f"state: max |difference| {drift:.2e} A\n"
+        f"`rule` here (THIS probe's geometry) against the installed objective's "
+        f"own rmsd on the same rollout: max |difference| {rule_drift:.2e} A\n"
         "READ `rule-oracle` BIN BY BIN. It is the rule's RMSD minus the best "
         "radial rescaling at that noise level, so it is the angular content "
         "the rule supplies there; a rule at or above 0 in a bin has, in that "

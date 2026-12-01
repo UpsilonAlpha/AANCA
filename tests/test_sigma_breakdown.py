@@ -247,3 +247,253 @@ def test_the_sequence_reaches_the_rollout_and_not_the_floor():
     assert source.rindex("floor.oracle_rescaling") < source.rindex(
         "rule.sequenced_on(topo)"
     )
+
+
+# -- the rollout is the arm's, the metric is the probe's ---------------------
+#
+# These tests are a pair pulling in opposite directions, which is why neither is
+# sufficient alone. `scripts/sigma_breakdown.py` read its objective off
+# `base = getattr(trainer, "denoise", trainer)` and never called the named
+# trainer's `install()`, so a wrapping trainer's dynamics never reached the
+# rollout. The fix installs. The hazard the fix creates is the other one: if
+# installing let each arm *score* its own rollout, `rule - oracle` would stop
+# being one quantity and the cross-arm comparison the column exists for would be
+# gone. So:
+#
+#   * `test_installing_a_non_energy_trainer_is_a_no_op_for_the_rollout` pins the
+#     direction that must NOT move. A `train_seqdenoise` checkpoint's rollout
+#     already IS the base objective, so installing has to be bit-exact. Cripple
+#     it by having the probe build its own rollout instead of entering the
+#     installed objective, and this fails.
+#   * `test_the_energy_path_goes_through_the_installed_rollout_and_not_the_base_one`
+#     pins the direction that must move. Cripple it by deleting the
+#     `trainer.install()` call, and this fails.
+
+
+ENERGY_SMOKE = ROOT / "runs" / "energy_smoke" / "best.pt"
+
+
+def _ubiquitin():
+    from aanca.structure import load_protein
+    from aanca.torch_graph import feature_topology
+
+    return feature_topology(load_protein(ROOT / "data" / "raw" / "1UBQ.pdb"))
+
+
+def _probe_start(base, rule, topo, coords, sigma: float = 1.5, seed: int = 3):
+    """The probe's own corrupted start and pool entry, built the probe's way."""
+    from aanca.egnca import EGNCAPoolEntry, ca_positions
+
+    generator = torch.Generator().manual_seed(seed)
+    ca = ca_positions(coords, topo).detach().to(rule.dtype)
+    corrupted = base.context_mask(
+        topo.n_residues, 0.0, generator=generator, device=coords.device
+    ).logical_not()
+    with torch.no_grad():
+        start = base.corrupt(ca, sigma, corrupted, generator=generator)
+    # Inside the sequence context, as the probe builds it: `initial_hidden` is
+    # the residue type's embedding row for a sequence-reading rule.
+    with rule.sequenced_on(topo):
+        hidden = rule.initial_hidden(
+            topo.n_residues, device=coords.device, dtype=rule.dtype
+        )
+    return start, EGNCAPoolEntry(ca=start, hidden=hidden, damaged=corrupted)
+
+
+def test_the_probe_installs_the_named_trainer_before_reading_its_objective():
+    """Order is the whole bug: reading first gets whatever the import left."""
+    source = (ROOT / "scripts" / "sigma_breakdown.py").read_text(encoding="utf-8")
+    assert "trainer.install()" in source
+    assert source.index("trainer.install()") < source.index("base = getattr(trainer,")
+
+
+def test_the_columns_are_the_probe_s_own_geometry_and_not_the_objective_s():
+    """The METRIC half. `rule` is scored here, like `start` and the oracle.
+
+    It was read off `terms.rmsd` before. Each arm's objective is free to price
+    its rollout however it likes -- the energy arm's `total` is a dimensionless
+    score residual -- so a column taken off `terms` is a column of different
+    quantities under one heading, and `rule - oracle` is a cross-arm column.
+    """
+    source = (ROOT / "scripts" / "sigma_breakdown.py").read_text(encoding="utf-8")
+    assert "rule_rmsd = score(rolled.ca)" in source
+    assert '"rule": rule_rmsd,' in source
+    assert '"angular": rule_rmsd - oracle,' in source
+    # Divergence too: `terms.total` is the arm's own loss.
+    assert "torch.isfinite(rolled.ca).all()" in source
+    assert "torch.isfinite(terms.total)" not in source
+    # The objective's own numbers survive only as cross-checks.
+    assert "rule_from_objective" in source
+
+
+def test_installing_a_non_energy_trainer_is_a_no_op_for_the_rollout():
+    """Bit-identical, not close: this arm's rollout already IS the base one.
+
+    `scripts/train_seqdenoise.py`'s `seqcond_objective` delegates to the
+    denoiser's objective **by identity** with only the crop's sequence set, and
+    the probe already enters `rule.sequenced_on(topo)` itself, so installing it
+    must move nothing. If it does, the fix is wrong rather than the baseline.
+    """
+    seqdenoise = _module("train_seqdenoise")
+    # `_module` execs a fresh copy, so this module's `denoise` is its own and
+    # installing on it cannot leak into another test's.
+    base = seqdenoise.denoise
+    args = seqdenoise.build_schema().parse_args(
+        ["--residue-identity", "--sequence-edges"]
+    )
+    rule = seqdenoise.build_rule(args)
+    rule.eval()
+    topo, coords = _ubiquitin()
+    start, entry = _probe_start(base, rule, topo, coords)
+
+    before = base.denoise_objective
+    kwargs = base.objective_kwargs(args)
+    with torch.no_grad(), rule.sequenced_on(topo):
+        terms_before, rolled_before = before(
+            rule, coords, topo, 4, resume_from=entry, **kwargs
+        )
+
+    seqdenoise.install()
+    assert base.denoise_objective is seqdenoise.seqcond_objective
+    assert base.denoise_objective is not before
+    kwargs_after = base.objective_kwargs(args)
+    forced = {
+        key: value
+        for key, value in breakdown.LOSS_ONLY_SWITCHES.items()
+        if key in kwargs_after
+    }
+    # This arm has no loss-only switch, so nothing is forced for it either.
+    assert forced == {}
+    with torch.no_grad(), rule.sequenced_on(topo):
+        terms_after, rolled_after = base.denoise_objective(
+            rule, coords, topo, 4, resume_from=entry, **(kwargs_after | forced)
+        )
+
+    assert torch.equal(rolled_after.ca, rolled_before.ca)
+    assert torch.equal(rolled_after.hidden, rolled_before.hidden)
+    assert terms_after.rmsd == terms_before.rmsd
+    assert terms_after.start_rmsd == terms_before.start_rmsd
+    assert float(terms_after.total) == float(terms_before.total)
+
+
+def test_the_energy_path_goes_through_the_installed_rollout_and_not_the_base_one():
+    """The arm's objective, with only the LOSS-only switch forced off.
+
+    Two behavioural discriminators rather than an identity check alone: the
+    installed objective **refuses** the probe's `resume_from` while
+    `score_matching` is on (a pool entry carries no sigma and the score target
+    needs one), which the base objective accepts without complaint; and with the
+    switch forced off it rolls out, which is the arm's own `rmsd` readout path.
+    """
+    from aanca.localenergy import LocalEnergyEGNCARule
+
+    energy = _module("train_energy")
+    base = energy.denoise
+    before = base.denoise_objective
+
+    energy.install()
+    assert base.denoise_objective is energy.energy_objective
+    assert base.denoise_objective is not before
+    assert base.objective_kwargs is energy.objective_kwargs
+
+    args = energy.build_schema().parse_args(
+        [
+            "--score-matching",
+            "--local-energy",
+            "--residue-identity",
+            "--sequence-edges",
+            # The arm's own refusal: a pool entry carries no sigma. The smoke
+            # section sets this too, so the rule here is that section's rule.
+            "--pool-probability",
+            "0.0",
+        ]
+    )
+    rule = energy.build_rule(args)
+    rule.eval()
+    assert isinstance(rule, LocalEnergyEGNCARule) and rule.local_energy
+
+    kwargs = base.objective_kwargs(args)
+    # The installed kwargs really do differ from the denoiser's, which is half
+    # of what never reached the rollout before.
+    assert kwargs["score_matching"] is True
+    assert "score_matching" not in energy._DENOISE_KWARGS(args)
+    forced = {
+        key: value
+        for key, value in breakdown.LOSS_ONLY_SWITCHES.items()
+        if key in kwargs
+    }
+    assert forced == {"score_matching": False}
+
+    topo, coords = _ubiquitin()
+    start, entry = _probe_start(base, rule, topo, coords)
+
+    # Unforced: a refusal, and one the base objective does not make.
+    with pytest.raises(ValueError, match="no sigma"):
+        with torch.no_grad(), rule.sequenced_on(topo):
+            base.denoise_objective(rule, coords, topo, 4, resume_from=entry, **kwargs)
+
+    # Forced: the rollout, through the arm's own objective.
+    with torch.no_grad(), rule.sequenced_on(topo):
+        terms, rolled = base.denoise_objective(
+            rule, coords, topo, 4, resume_from=entry, **(kwargs | forced)
+        )
+    assert rolled.ca.shape == start.shape
+    assert bool(torch.isfinite(rolled.ca).all())
+    assert terms.rmsd is not None
+
+
+@pytest.mark.skipif(
+    not ENERGY_SMOKE.exists(), reason="runs/energy_smoke/best.pt is not here"
+)
+def test_the_probe_really_enters_the_installed_objective_end_to_end(monkeypatch):
+    """A spy inside `main`, so the wiring is checked where it is used.
+
+    The trainer module is handed back with `install` wrapped, so the recorder is
+    planted on whatever `install` left behind. If `main` read the objective
+    before installing, or built a rollout of its own, `seen["calls"]` is empty.
+    """
+    real = breakdown._module
+    seen: dict = {}
+
+    def spy(name):
+        module = real(name)
+        if name != "train_energy":
+            return module
+        install = module.install
+
+        def wrapped_install():
+            install()
+            seen["installed"] = module.denoise.denoise_objective
+            entered = module.denoise.denoise_objective
+
+            def recorder(*positional, **keyword):
+                seen.setdefault("calls", []).append(keyword)
+                return entered(*positional, **keyword)
+
+            module.denoise.denoise_objective = recorder
+
+        module.install = wrapped_install
+        seen["module"] = module
+        return module
+
+    monkeypatch.setattr(breakdown, "_module", spy)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "p",
+            "--trainer",
+            "train_energy",
+            "--checkpoint",
+            str(ENERGY_SMOKE),
+            "--bins",
+            "1",
+            "--crops",
+            "1",
+        ],
+    )
+    assert breakdown.main() == 0
+    assert seen["installed"] is seen["module"].energy_objective
+    assert seen.get("calls"), "the probe never entered the installed objective"
+    assert seen["calls"][0]["score_matching"] is False
+    assert "resume_from" in seen["calls"][0]
