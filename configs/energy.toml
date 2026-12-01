@@ -1,0 +1,245 @@
+# THE LOCAL ENERGY ARM: the displacement is -grad E, and the loss is score matching.
+#
+#   .venv/Scripts/python.exe scripts/train_energy.py configs/energy.toml --section energy
+#   .venv/Scripts/python.exe scripts/train_energy.py configs/energy.toml --list-sections
+#   .venv/Scripts/python.exe scripts/train_energy.py configs/energy.toml --section energy --diff seqgen_pairwise
+#
+# A SEPARATE FILE FROM configs/seqdenoise.toml, and from configs/denoise.toml,
+# for the functional reason both of those already record:
+# scripts/train_denoise.py is one of the four files
+# tests/test_conditioned.py::test_the_four_protected_files_are_unchanged pins,
+# and scripts/prior_fixed_point.py and scripts/denoise_floor.py REFUSE a
+# checkpoint missing any key their named trainer's build_schema() defines -- so a
+# key added to the denoiser's schema would break both probes against
+# runs/mvp/best.pt, the refuted MVP's own checkpoint, which is what they exist to
+# measure. configs/conditioned.toml and configs/seqdenoise.toml are the
+# precedent, twice.
+#
+# WHAT THIS ARM IS, IN ONE SENTENCE. The rule stops emitting a displacement and
+# starts differentiating a scalar.
+#
+#   e_i = phi_e(h_i, m_i)    E(x) = sum_i e_i    x_i' = x_i - dE/dx_i
+#
+# WHY. The published rule's displacement comes out of phi_x, and nothing
+# constrains that field to be the gradient of anything. A non-conservative field
+# can circulate, so the "fixed point" the project's standing position leans on
+# (docs/claims/a-local-rule-with-an-attractor-is-a-diffusion-model-without-a-
+# schedule.md) is not guaranteed to be a point: a limit cycle satisfies every
+# number the rollout prints except the one nobody measured. Differentiating a
+# scalar makes conservativity STRUCTURAL -- the Jacobian of a gradient is a
+# Hessian and is symmetric -- and tests/test_localenergy.py measures that
+# symmetry on this rule and measures its absence on SeqCondEGNCARule's emitted
+# field, so the difference is a number rather than a paragraph. Registered in
+# docs/claims/the-locally-supported-coordinate-space-energy-is-unbuilt-by-either-
+# project-and-the-architecture-is-not-the-contribution.md and in
+# docs/claims/the-address-requirement-is-made-by-the-coordinate-loss-and-a-local-
+# energy-removes-it.md
+#
+# SUPPORT IS BOUNDED BY CONSTRUCTION, which is the whole point: e_i is a function
+# of h_i and of m_i = sum over N(i), and of nothing else. No pooling over the
+# structure enters it. `k` and `cutoff` below are therefore not only perception
+# settings any more -- they are the support of the energy, and
+# tests/test_localenergy.py's bounded-support test is the load-bearing one of the
+# design.
+#
+# THE OBJECTIVE CHANGES WITH THE FIELD, and that is why this is one arm and not
+# two. The all-pairs CA distance restraint prices a 25-step rollout; it is the
+# right loss for a rule that emits a displacement and the wrong one for a rule
+# that IS a score. An energy model has a closed-form target:
+#
+#   s*(x~) = (x_clean - x_noisy) / sigma**2
+#
+# `score_matching` trains -grad E against it, in ONE step, with no rollout.
+#
+# THE SIGMA WEIGHTING IS FIXED AT sigma**2 AND IT WAS FIXED BEFORE THE RUN. The
+# target's magnitude is O(1/sigma), so an unweighted squared error carries a
+# 1/sigma**2 and a log-uniform band contributes sigma**-2 as much at its bottom
+# as at its top -- a factor of 16 across [0.5, 2.0] from the parameterisation
+# alone, 3,600 across [0.5, 30]. The run would be a measurement of the smallest
+# sigma with the rest of the band as noise. With lambda(sigma) = sigma**2 the
+# loss collapses to ||sigma*s + epsilon||**2 with epsilon ~ N(0, I), which is
+# dimensionless, O(1) at every sigma, and exactly 1.0 at initialisation because
+# phi_e's output layer starts at zero. `score_weighting = "unweighted"` exists so
+# that claim is a one-key ablation and is NOT the default. The derivation is in
+# aanca.localenergy.score_loss.
+#
+# THE SIGMA BAND IS [0.5, 2.0] FOR TWO REASONS, and the second is new here.
+#   1. It matches configs/seqdenoise.toml's [mvp_narrow], so this arm's numbers
+#      sit beside that arm's and the band is not a second difference.
+#      [mvp_narrow]'s own header gives the argument: one sigma-independent map
+#      cannot both contract a diffuse cloud and preserve a near-native structure,
+#      and the measured profile is exactly that compromise.
+#   2. A unit step is the sigma-independent Tweedie step on THIS band. Tweedie
+#      makes x~ + sigma**2 * s(x~) the posterior mean, so the step size that
+#      turns an exact score into an exact denoiser is sigma**2; this rule takes
+#      no timestep input, by design, so one step size serves the band, and the
+#      sigma-independent choice is the geometric mean of sigma**2 over the
+#      log-uniform band -- which on [0.5, 2.0] is 0.5 * 2.0 = 1.0 EXACTLY. On
+#      [0.5, 30] it would be 15, and a unit step would be fifteen times too short
+#      at the band's centre with the no-schedule claim paying for it.
+#
+# CHIRALITY IS A ONE-KEY ABLATION AND THE PAIR IS THE MEASUREMENT. An E built
+# from squared distances alone satisfies E(x) = E(Mx), so the mirror of every
+# minimum is a minimum and a right-handed helix is unreachable -- the barrier
+# docs/claims/the-rule-cannot-prefer-a-hand-but-that-is-not-why-there-is-no-
+# secondary-structure.md records. But O(3) is the WRONG GROUP for a chiral
+# molecule: amino acids are L-chiral and the right-handed alpha helix follows
+# from that plus sterics, so a feature set that cannot represent handedness
+# asserts a symmetry the physics does not have. `chiral_edges` adds one signed
+# scalar per edge -- a normalised scalar triple product on the (i-1, i, i+1, j)
+# quadruple -- which breaks O(3) down to SO(3) and leaves rotation and
+# translation invariance where they were. The criterion that makes it legitimate:
+# the feature must PERMIT the observable, not DETERMINE it. A signed triple
+# product permits either handedness and leaves the model to learn which is
+# favoured; a P-SEA-derived or helix-content feature would determine it and would
+# be cheating. Default OFF, so [energy] and [energy_chiral] differ in one key.
+#
+# THE REGISTERED GATE IS NOT A COLUMN IN THIS TRAINER'S LOG. It is
+# scripts/sigma_breakdown.py's `rule - oracle` in the smallest sigma bin, and it
+# must be NEGATIVE: the rollout must beat the best radial rescaling AT THAT NOISE
+# LEVEL. `rule < start` is necessary and too weak -- this rule is already known
+# to contract toward a protein-sized shell, and a mild uniform contraction can
+# improve a near-native start by accident.
+#
+# `total` IN THIS ARM'S LOG IS NOT COMPARABLE WITH ANY OTHER ARM'S. It is the
+# weighted score residual. `anchor`, `window`, `rmsd`, `start`, `move` and
+# `sigma` are scripts/train_denoise.py's own rollout numbers, computed through
+# its documented resume_from path on the same corrupted start, and they are.
+#
+# Nothing that changes a result is a command-line option: see `aanca.config`.
+# NOTHING IN THIS FILE IS AN EXPECTED VALUE.
+
+[base.inputs]
+# The five settings the paper omits, at the authors' own defaults, unchanged from
+# configs/denoise.toml's base and for its reasons.
+has_coord_act = true
+is_residual = true
+activation = "tanh"
+norm_type = "pn"
+
+# The sequence, on configs/seqdenoise.toml's two keys and under the same names.
+# OFF in the base so that [seqgen_pairwise] is the base plus nothing.
+residue_identity = false
+sequence_edges = false
+
+# The energy, all four OFF in the base. With all of them off this trainer builds
+# a rule bit-identical to EGNCARule at the same seed and runs the denoiser's own
+# objective by identity.
+local_energy = false
+chiral_edges = false
+score_matching = false
+score_weighting = "sigma_squared"
+
+clip = 1.0
+# 0.0 is pure generation: nothing pinned, every residue corrupted.
+context_fraction = 0.0
+crop_size = 128
+cutoff = 10.0
+device_neighbours = false
+eval_every = 250
+eval_structures = 16
+hidden_dim = 16
+# k and cutoff are the SUPPORT OF THE ENERGY in this arm, not only the
+# perception. They are left at the denoiser's values so the support is the
+# perception the rule already had.
+k = 24
+lr = 0.001
+message_dim = 32
+# The graph is rebuilt from the current noisy coordinates every step. True would
+# hand the rule the native contact graph, which for a sample from the prior is
+# giving away the answer.
+native_edges = false
+pairwise_weight = 1.0
+pairwise_window_weight = 1.0
+pool_probability = 0.5
+sample_count = 8
+sample_max_steps = 200
+sample_tolerance = 0.01
+seed = 0
+sigma_max = 2.0
+sigma_min = 0.5
+split = "train"
+steps = 25
+steps_min = 15
+structures = 400
+updates = 20000
+weight_decay = 0.00001
+
+# THE CONTROL. Everything off: the sequence-conditioned denoiser on the narrow
+# band, which is configs/seqdenoise.toml's [mvp_narrow] under this trainer. Run
+# only if that arm's numbers ever need reproducing under a rule built by this
+# file's build_rule; with every new switch off that rule is bit-identical to
+# SeqCondEGNCARule at the same seed, which tests/test_localenergy.py pins.
+[seqgen_pairwise]
+[seqgen_pairwise.inputs]
+residue_identity = true
+sequence_edges = true
+
+# THE ARM. The energy, O(3)-invariant: squared distances and the sequence only.
+[energy]
+[energy.inputs]
+residue_identity = true
+sequence_edges = true
+local_energy = true
+score_matching = true
+# A replay-pool entry carries no sigma and the score target is undefined without
+# one, so the pool is off and scripts/train_energy.py's build_rule REFUSES the
+# combination rather than letting it fail an hour in.
+pool_probability = 0.0
+# The fixed-point sampler is off, not merely small. It runs up to 200 unit steps
+# of a trained SCORE from the Gaussian prior, which is a quantity with no claimed
+# meaning in this arm: Tweedie's step size is sigma**2 and the prior is not at any
+# sigma in the band. The generative readout for this arm is
+# scripts/prior_fixed_point.py against the finished checkpoint, where the step
+# count is a flag and not a training setting.
+sample_count = 0
+
+# THE SAME ARM WITH THE SYMMETRY GROUP CORRECTED TO SO(3). The ONLY key this
+# changes from [energy] is `chiral_edges`. That pair is the measurement.
+[energy_chiral]
+inherits = "energy"
+[energy_chiral.inputs]
+chiral_edges = true
+
+# THE WEIGHTING ABLATION, so the sigma**2 argument in this file's header is a
+# one-key change rather than a paragraph. The ONLY key this changes is
+# `score_weighting`.
+[energy_unweighted]
+inherits = "energy"
+[energy_unweighted.inputs]
+score_weighting = "unweighted"
+
+# A SMOKE SECTION, NOT A RESULT. 300 updates says the rule trains with the energy
+# head and produces finite losses; it says nothing about whether it learns the
+# task, and a 300-update curve mislabelled as a 20,000-update one is exactly what
+# `aanca.config` exists to prevent.
+[energy_smoke]
+inherits = "energy"
+[energy_smoke.inputs]
+eval_every = 150
+structures = 24
+eval_structures = 8
+updates = 300
+
+# The chiral smoke, same size, so the second code path is exercised too.
+[energy_chiral_smoke]
+inherits = "energy_chiral"
+[energy_chiral_smoke.inputs]
+eval_every = 150
+structures = 24
+eval_structures = 8
+updates = 300
+
+# THE SECOND SEED for each arm, and the ONLY key either changes is `seed`. This
+# project has never run an arm twice, so no difference it has ever reported has
+# an error bar (docs/claims/no-growth-arm-has-been-run-twice-so-no-difference-
+# has-an-error-bar.md).
+[energy_s1]
+inherits = "energy"
+[energy_s1.inputs]
+seed = 1
+
+[energy_chiral_s1]
+inherits = "energy_chiral"
+[energy_chiral_s1.inputs]
+seed = 1

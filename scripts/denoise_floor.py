@@ -101,7 +101,12 @@ def _module(name: str):
 #: grows by one name per *denoising* trainer and no further --- a trainer
 #: wrapping `scripts/train_egnca.py` has no `corrupt` and no sigma, so there is
 #: no floor of this shape to compute for `scripts/train_seqcond.py`.
-TRAINERS = ("train_denoise", "train_conditioned", "train_seqdenoise")
+TRAINERS = (
+    "train_denoise",
+    "train_conditioned",
+    "train_seqdenoise",
+    "train_energy",
+)
 
 
 def radius_of_gyration(x: torch.Tensor) -> torch.Tensor:

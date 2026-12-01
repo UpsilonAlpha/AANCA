@@ -92,7 +92,12 @@ def test_the_trainer_is_declared_and_defaults_to_the_denoiser():
         for action in floor.build_parser()._actions
         if action.dest == "trainer"
     }
-    assert choices == {("train_denoise", "train_conditioned", "train_seqdenoise")}
+    assert choices == {(
+        "train_denoise",
+        "train_conditioned",
+        "train_seqdenoise",
+        "train_energy",
+    )}
 
 
 def test_a_seqdenoise_checkpoint_declared_as_the_denoiser_still_refuses():

@@ -150,7 +150,12 @@ def test_the_trainer_is_declared_and_defaults_to_the_denoiser():
         for action in breakdown.build_parser()._actions
         if action.dest == "trainer"
     }
-    assert choices == {("train_denoise", "train_conditioned", "train_seqdenoise")}
+    assert choices == {(
+        "train_denoise",
+        "train_conditioned",
+        "train_seqdenoise",
+        "train_energy",
+    )}
     assert breakdown.TRAINERS == floor.TRAINERS
 
 

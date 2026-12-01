@@ -1,0 +1,19 @@
+LOCAL ENERGY: e_i = phi_e(h_i, m_i) on residue i's bounded neighbourhood only, E(x) = sum_i e_i (extensive, no 1/N), and the displacement is -grad_x E by autograd. phi_x is deleted.
+  The rule at the published widths: 6432 parameters (+512 against the sequence-conditioned rule, which is phi_e in and phi_x out).
+  The field is conservative BY CONSTRUCTION, not by assertion: the Jacobian of a gradient is a Hessian. E is invariant to rotation and translation, so -grad E is equivariant.
+  total is the sigma**2-weighted score-matching residual and is NOT comparable with any other arm's total; anchor, window, rmsd, start and move are the denoiser's own rollout numbers and are.
+  The registered gate is scripts/sigma_breakdown.py's rule-oracle column in the smallest sigma bin, negative.
+config     : configs/energy.toml [energy_smoke]
+E(n)-GNCA DENOISER: the port's rule, trained toward a FIXED POINT from corrupted coordinates. Isotropic Gaussian noise at sigma drawn log-uniformly from [0.5, 2] A, and NO timestep reaches the rule -- the same weights run at every level, which is a diffusion model minus the schedule and minus the conditioning.
+  It places CA positions and produces NO residue orientation, so fape, twist, bond, clash and identity are not reported. Read rmsd against start_rmsd at the same sigma.
+  CONTEXT 0%: that fraction of residues is held at native coordinates in contiguous runs of about 12, and is excluded from the noise AND from the loss.
+  PURE GENERATION: no residue is held, so there is no anchor anywhere and fit_ctx is nan by construction rather than missing.
+  LIVE EDGES: the k-NN is rebuilt from where each residue CURRENTLY is, every step. That is the research question of this arm (docs/claims/the-perception-graph-is-rebuilt-from-where-the-residue-wrongly-is.md).
+device cpu, split train: 24 training, 8 held out (disjoint)
+6432 parameters (hidden 16, message 32), crop 128, k 24, 15-25 steps, full BPTT
+  the authors' own defaults for this task: coord_act tanh, h update residual, hidden act tanh, node norm pn, phi_x output zero-initialised and unbiased.
+weights: pairwise 1 (corrupted-to-context), pairwise-window 1 (corrupted-to-corrupted) -- unclamped, A^2  FULL PAIR SET
+sampling: OFF (sample_count 0), so this run measures denoising and not generation
+update     150  total     0.760  anchor     0.000  window     9.880  sigma  1.096  rmsd   2.979  (fit_ctx     nan, start   1.858)  move  2.952  n 7  skip 2/150 (1.3%: no_crop 2 no_window 0 nonfinite_loss 0 nonfinite_gradient 0)  0.73s/update
+update     300  total     0.722  anchor     0.000  window     5.496  sigma  1.096  rmsd   2.777  (fit_ctx     nan, start   1.858)  move  2.825  n 7  skip 5/150 (3.3%: no_crop 5 no_window 0 nonfinite_loss 0 nonfinite_gradient 0)  0.70s/update
+7 update(s) contributed no gradient -- this run trained on fewer updates than its curve's x-axis says. By reason: no_crop 7, no_window 0, nonfinite_loss 0, nonfinite_gradient 0. `nonfinite_loss` is the rule exploding and being excused for it; `no_window` is a property of the crop or of context_fraction = 1.

@@ -101,7 +101,12 @@ from aanca.conditioned import class_index, class_name  # noqa: E402
 #: `scripts/train_seqcond.py`, has neither `prior_coordinates` nor
 #: `run_to_fixed_point`, because regeneration starts from a damaged native and
 #: not from the prior, which is the question this probe asks.
-TRAINERS = ("train_denoise", "train_conditioned", "train_seqdenoise")
+TRAINERS = (
+    "train_denoise",
+    "train_conditioned",
+    "train_seqdenoise",
+    "train_energy",
+)
 
 #: What `--label` accepts. The four classes plus the row that means "no class
 #: was given", which is the default and the registered comparison.

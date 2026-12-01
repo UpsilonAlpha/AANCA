@@ -133,7 +133,19 @@ from aanca.fape import backbone_rmsd_on  # noqa: E402
 #: same reason: the schema is a declaration and not a guess. Only *denoising*
 #: trainers belong here -- a trainer wrapping `scripts/train_egnca.py` has no
 #: `corrupt` and no sigma band, so there is no band of this shape to bin.
-TRAINERS = ("train_denoise", "train_conditioned", "train_seqdenoise")
+#: ``train_energy`` is here because the rollout it measures is the SAME rollout:
+#: this probe reads the objective off `base = getattr(trainer, "denoise",
+#: trainer)` and never calls that trainer's `install()`, so an energy checkpoint
+#: is rolled out through `scripts/train_denoise.py`'s own `denoise_objective`
+#: and priced by its own pairwise restraint. The score-matching loss that trained
+#: the weights does not enter the table at all, which is what makes the
+#: `rule - oracle` column comparable with every other arm's.
+TRAINERS = (
+    "train_denoise",
+    "train_conditioned",
+    "train_seqdenoise",
+    "train_energy",
+)
 
 #: What the bond columns are read AGAINST: `scripts/generation_metrics.py
 #: --natural` over 40 natural structures. Printed in the header rather than
