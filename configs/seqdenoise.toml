@@ -129,3 +129,27 @@ inherits = "seqgen"
 eval_every = 150
 sample_count = 2
 updates = 300
+
+# THE SECOND SEED, and the ONLY key either section changes is `seed`.
+#
+# Why these exist at all: this project has never run an arm twice, so no
+# difference it has ever reported has an error bar
+# (docs/claims/no-growth-arm-has-been-run-twice-so-no-difference-has-an-error-bar.md).
+# The seed-0 pair separates by about 1.9 A of held-out `rmsd`, and until a
+# second seed exists that number is one draw.
+#
+# `sample_count` is deliberately NOT raised here even though the
+# secondary-structure readout wants more than seven structures. Sampling draws
+# from the run's generators, so changing the count could move the training
+# trajectory, and then the two seeds would differ in two things. More samples
+# come from `scripts/prior_fixed_point.py --samples N` against the finished
+# checkpoint, which loads weights and trains nothing.
+[nullinput_s1]
+inherits = "nullinput"
+[nullinput_s1.inputs]
+seed = 1
+
+[seqgen_s1]
+inherits = "seqgen"
+[seqgen_s1.inputs]
+seed = 1
