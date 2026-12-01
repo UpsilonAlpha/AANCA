@@ -107,6 +107,45 @@ bond distribution unchanged, the `O(1/N)` story is wrong.
     reflection, which is textbook. What is ours is noticing it applies here,
     not the fact.
 
+## RANKED 1 Dec, by Ulban, and outcome 3 is demoted
+
+Ulban restated the three as the standing objective, in this order:
+
+  1. the per-residue conformational-tolerance number;
+  2. the readable local potential, `h_i` and `J_ij` over backbone basins;
+  3. the `O(1/N)` dilution -- **"least important"**.
+
+So this note's ordering is now the project's, and two consequences follow that
+the note did not state.
+
+**Outcome 1 is blocked by a measured fact, not a missing protocol.** A
+tolerance number is a basin radius, and a basin needs the native to be an
+attractor. It is not: started 1.168 A from native the rule ends 1.934 A away
+([[the-rule-damages-a-near-native-start-so-the-native-is-not-an-attractor-and-the-sigma-band-is-why]]).
+**The top-priority outcome is therefore gated on the one thing no arm in this
+project has ever been asked for**, which is why `[mvp_narrow]`'s first
+registered gate is `rule < start` in the smallest sigma bin and not anything
+about RMSD or secondary structure.
+
+**Outcome 3 being least important removes the main reason to keep the
+all-pairs objective.** The `O(1/N)` result is a *finding about* that loss
+family; if it is not the deliverable, there is nothing to be gained by
+continuing to train under the loss that produces it, and the local-energy
+direction stops competing with outcome 3 for the same runs.
+
+**And outcome 1 may be occupied.** PLACER is a local conformational-ensemble
+model by construction and RFD4-Proteina reproduces its preorganisation readout
+at 42x the throughput of the next-best binder method
+([[what-an-aanca-can-learn-that-a-pairformer-cannot-and-the-reverse]]). Whether
+that forecloses outcome 1 turns on a detail this record does not have: whether
+their number is **per residue** and externally validated, or per design and
+internal to a ranking task. Ulban has asked the RFD4-Proteina scoping session
+directly, and the answer decides whether outcome 1 is ours to pursue or ours to
+drop. **If it is per-residue and B-factor-validated, outcome 1 should be
+dropped rather than reproduced worse**, and outcome 2 becomes the whole of the
+protein-science case.
+
+
 ## supports
 
 - [[a-local-per-residue-rule-can-build-a-protein-backbone]]
