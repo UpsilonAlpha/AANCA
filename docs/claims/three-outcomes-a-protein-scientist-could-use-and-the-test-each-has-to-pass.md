@@ -205,6 +205,42 @@ the native to be an attractor, and it is not one
 ([[the-rule-damages-a-near-native-start-so-the-native-is-not-an-attractor-and-the-sigma-band-is-why]]).
 
 
+## Both framings of outcome 1 are recorded, so no reading of the arms is wasted
+
+The restatement proposed above is a **scope** decision and Ulban's to make. The
+*recording* decision is mine, and it does not have to wait: **both framings are
+kept, not one replacing the other**, because they cost nothing to hold together
+and the arms are queued either way.
+
+    as written    a per-residue conformational-tolerance number, from one
+                  structure, with no MD trajectory and no crystallographic
+                  B-factor
+    as a measure  is per-residue conformational tolerance predictable from
+                  local structure at all -- with contact count first, then
+                  GNM, as the incumbents it must beat?
+
+**Why holding both is strictly better than choosing now.** Under the second
+framing every outcome of the energy arms is informative: ours beating the
+incumbents answers it, ours losing to them answers it, and ours never existing
+answers it. Under the first only the first case answers anything. So the second
+framing dominates -- but the first is what the project has been pursuing and
+what the three-outcome ranking was built on, and replacing it unilaterally
+would quietly change what the project is for.
+
+So: the measurement framing is the one the readouts will be reported against,
+and the artefact framing stays on the record as the original. If Ulban prefers
+the original to govern, nothing has been lost; if he prefers the restatement,
+it is already the operative one.
+
+**And the baseline order is settled regardless of which framing governs**:
+**contact count before GNM.** Contact topology is what a learned flexibility
+measure reproduces first, and any such measure correlates with coordination
+number for free -- so if the tolerance number is approximately a function of
+neighbour count, the sequence-awareness claim is unsupported however well it
+correlates with B-factors. GNM is the second rung and is itself only the
+harmonic, sequence-blind case.
+
+
 ## supports
 
 - [[a-local-per-residue-rule-can-build-a-protein-backbone]]
