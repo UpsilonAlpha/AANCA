@@ -250,16 +250,8 @@ def main() -> int:
                 backbone_rmsd_on(placed, native, topo, everything, corrupted)
             )
 
-        target_rg = float(radius_of_gyration(ca))
-        start_rg = float(radius_of_gyration(start))
-        factor = target_rg / max(start_rg, 1e-9)
-
-        best, best_f = float("inf"), None
-        for i in range(1, 161):
-            f = i / 80.0
-            v = score(rescaled(start, f))
-            if v < best:
-                best, best_f = v, f
+        factor = centroid_factor(start, ca)
+        best, best_f = oracle_rescaling(start, score)
 
         rows.append(
             {
