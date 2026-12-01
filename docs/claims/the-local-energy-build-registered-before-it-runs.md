@@ -160,6 +160,105 @@ latent-space half of the division of labour goes with it, and the Hessian
 comparison with it. **Nothing here is built on their being there.**
 
 
+## BUILT 1 Dec, with three corrections to this note, and the gate reading is void
+
+`69e9d0b`: `src/aanca/localenergy.py`, `scripts/train_energy.py`,
+`configs/energy.toml`, 29 tests, full suite green including the protected-file
+pin. **6,432 parameters**, 6,496 with the chiral channels.
+
+**Conservativity is now two numbers rather than an assertion.** The full
+`(3R, 3R)` Jacobian of the displacement field on a fixed graph has asymmetry
+below **1e-9** of scale for the energy rule and above **1e-3** for
+`SeqCondEGNCARule`'s emitted field, same structure and same graph. And the
+bounded-support claim is a bit-exact float64 test: a **50 A** kick to every
+residue outside `N(i)` leaves `e_i` unchanged under `torch.equal`, with a
+companion assertion that a 0.5 A kick *inside* `N(i)` does move it, so a rule
+ignoring its coordinates cannot pass.
+
+### Correction 1: "retires the curl test" was too strong
+
+This note says differentiating a scalar makes the field conservative **by
+construction** and that there is nothing left to check. **That is true only of
+the coordinate field at fixed `h`.** `E` is a scalar function of `x` holding the
+previous step's `h`, so within a step the coordinate field cannot circulate --
+the specific failure mode that was registered. But the composite `(x, h)`
+system is **not** a gradient flow, because `phi_h` plus PairNorm is an
+independent state update. **A limit cycle through the `h`-`x` coupling is not
+excluded by this change** and remains separately measurable. The curl test is
+narrowed, not retired.
+
+### Correction 2: the narrow band has a second derivation, independent of the measurement that chose it
+
+The band was chosen because a timestep-free rule over [0.5, 30] settles on a
+contraction. It turns out to be derivable as well. Tweedie makes `sigma^2` the
+step size that turns an exact score into an exact denoiser; this rule takes no
+timestep, so **one** step size must serve the whole band, and the
+sigma-independent choice is the geometric mean of `sigma^2` over the
+log-uniform draw. On [0.5, 2.0] that is `0.5 * 2.0 = 1.0` **exactly**, so a
+unit step is correct by derivation rather than by convenience. On [0.5, 30] it
+would be 15. The band earns its own second reason.
+
+`lambda(sigma) = sigma^2` for the same family of reasons: the target's
+magnitude is `O(1/sigma)`, so unweighted the bottom of the band contributes
+`sigma^-2` as much as the top -- 16x across [0.5, 2.0] -- and the run would
+measure the smallest sigma with the rest as noise. Weighted it collapses to
+`||sigma*s + eps||^2`, which is O(1) at every sigma and **exactly 1.0 at
+initialisation**.
+
+### Correction 3: the two rules are no longer weight-compatible
+
+`phi_x` is **deleted**, not left unused: with the energy head nothing reads it,
+and 1,088 parameters that never receive a gradient would otherwise sit in every
+`state_dict`, every strict probe load and every count quoted against the
+published "~5K". Consequence to state plainly: **a displacement checkpoint
+cannot be loaded into the energy rule or the reverse**, so the two arms are
+compared through measurements and never through a warm start.
+
+### The chirality implementation, and why the quadruple is not free
+
+The normalised scalar triple product `u_j . (u_{i-1} x u_{i+1})`, with `k =
+i-1` and `l = i+1` because **those are the only indices
+`select_neighbours` forces into `N(i)`** -- peptide-linked sequence neighbours,
+sorted first. `i+2` is not forced, so a feature reading it would silently widen
+`e_i`'s support past the neighbourhood and break the bounded-support claim that
+the design rests on. Normalised because a raw triple product is a volume and
+`configs/egnca.toml` records what an unnormalised magnitude does inside
+`phi_m`. **Two** channels rather than one, so a terminus or an in-crop chain
+break -- which has no local chain plane -- is distinguishable from a genuinely
+planar neighbourhood instead of both reading 0.0. Default off, and `[energy]`
+against `[energy_chiral]` is asserted to differ in that one key and nothing
+else.
+
+### THE GATE READING IS VOID, and the reason is a probe bug
+
+Reported from the 300-update smoke checkpoint: smallest sigma bin, `start`
+1.043, `oracle_scale` 1.041, `rule` 2.674, so `rule - oracle` **+1.632** and
+both the tightened and the weak form fail.
+
+**That number does not measure this arm.** `scripts/sigma_breakdown.py` reads
+its rollout objective off `base = getattr(trainer, "denoise", trainer)` and
+never calls the wrapping trainer's `install()`, so **an energy checkpoint is
+rolled out through the pairwise-distance objective it was never trained on.**
+The arm is being priced by a quantity it does not optimise. The build agent
+found this itself and flagged it at the `TRAINERS` tuple rather than letting
+the number stand.
+
+So the gate is **not yet measured**, and the fix has to separate two things the
+probe conflates: the **rollout** must be each arm's own, while the **metric**
+must stay identical across arms or `rule - oracle` stops being comparable --
+which is the only reason the column exists. The control on the fix is that
+non-energy arms must come out bit-identical, since for them installing the base
+objective is a no-op.
+
+Two further things the build settled, both recorded so they are not
+rediscovered: `pool_probability` is **incompatible** with score matching,
+because a pool entry carries no sigma by `EGNCAPoolEntry`'s contract, and the
+trainer now exits before the first update on that combination; and
+`sample_count = 0` in the energy sections on purpose, because running unit
+steps from the Gaussian prior is meaningless when Tweedie's step is `sigma^2`
+and the prior sits at no sigma in the band.
+
+
 ## supports
 
 - [[the-address-requirement-is-made-by-the-coordinate-loss-and-a-local-energy-removes-it]]
