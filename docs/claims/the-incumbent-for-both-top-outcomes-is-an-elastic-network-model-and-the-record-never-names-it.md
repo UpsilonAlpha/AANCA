@@ -108,6 +108,53 @@ appears to have asked it of a learned local rule.
      multi-basin behaviour -- which is the only place our form can win by
      construction.
 
+## 1 Dec, better test: matched contact topology with different sequence, and this catalogue cannot supply it
+
+From the RFD4-Proteina session, replacing the rescue of theirs that collapsed
+above. **GNM is structurally incapable of separating two structures with the
+same contact topology and different sequence** -- permute the residue
+identities and the Kirchhoff matrix is unchanged, so the number is identical by
+construction. So the control this distinction needs is a **pair**: a point
+mutant series, or a protein against a thermostabilised variant whose backbone
+agrees to within experimental error.
+
+**Why that is sharper than the test registered above, which was mine.** Beating
+GNM on B-factor correlation across a *diverse* set can be won for reasons that
+have nothing to do with sequence awareness -- more capacity, better behaviour
+at chain termini, anything that correlates with flexibility. A matched pair
+isolates the single variable, and the incumbent is *required* to return the
+same answer. **So "run GNM on the held-out fifteen" is the weaker measurement
+and should not be the first one.**
+
+## And the data is not here
+
+Scanned 600 of the 1,903 catalogue entries, comparing full residue sequences:
+
+    exact sequence duplicates                        0 groups
+    near-duplicates, equal length, 1-5 substitutions 3 pairs
+      10GZ / 10HB   3 substitutions   12 residues
+      1A7Z / 1VS2   2 substitutions    2 residues
+      2ONV / 2ONW   4 substitutions    6 residues
+
+**The catalogue is non-redundant, which is correct for training and wrong for
+this test.** And all three near-duplicates are 2, 6 and 12 residues -- every
+one of them already in the 52 entries too short to supply a `crop_size = 128`
+crop ([[the-pool-audit-found-one-real-defect-and-one-false-alarm-of-mine]]), so
+none is usable even as a toy.
+
+So outcome 1's control is a **data-assembly task**, not a compute task: fetch
+mutant or thermostabilised pairs with backbones within experimental error and
+per-residue B-factors for both. Cheap, but a different kind of work from
+running arms, and it should not be started before the gate.
+
+## Which does not change the gate
+
+A tolerance number needs the native to be an attractor. It is not one. So the
+sequence is: **`[mvp_narrow]`'s gate, then assemble the pairs only if it
+passes.** Running GNM now would measure the weaker comparison on structures
+that cannot test the distinction.
+
+
 ## supports
 
 - [[three-outcomes-a-protein-scientist-could-use-and-the-test-each-has-to-pass]]
