@@ -153,3 +153,55 @@ seed = 1
 inherits = "seqgen"
 [seqgen_s1.inputs]
 seed = 1
+
+# THE MINIMUM VIABLE MODEL, and the only keys it changes from [seqgen] are the
+# two band edges.
+#
+# WHY. `scripts/sigma_breakdown.py` on [seqgen] shows the rule HARMS a
+# near-native start: at sigma 0.68 the corrupted input is 1.168 A from native
+# and the rollout ends at 1.934 A. So the native is not an attractor, and
+# everything this project wants downstream -- a basin radius, a persistence
+# number, a local potential -- presupposes that it is.
+#
+# The diagnosis is architectural, not a tuning failure. The rule has no
+# timestep input, by design, so ONE map serves every sigma in [0.5, 30] -- a
+# 60-fold band whose log-uniform mass sits where the right behaviour is
+# `contract toward a blob of the right size`. A single sigma-independent map
+# cannot both contract a diffuse cloud and preserve a near-native structure.
+# The measured profile is exactly that compromise: it beats the best radial
+# rescaling only in the middle of the band, peaking -3.18 A near sigma 6.7, and
+# loses to it at BOTH ends.
+#
+# Narrowing the band does not abandon the no-schedule claim. It states the
+# claim's DOMAIN, which is the honest form of it: this rule is asserted to have
+# a fixed point near the native, not to denoise a Gaussian cloud.
+#
+# sigma_max = 2.0 because bins 0 and 1 of that table span [0.5, 1.61] and are
+# where the rule currently loses, and because 2 A is the displacement scale
+# conformational tolerance is actually asked about.
+#
+# THE GATES, registered before it runs. They are ordered, and the first is
+# necessary for the other two to mean anything.
+#   1. `rule` < `start` in the smallest bin. The rule must improve a
+#      near-native structure rather than damage it. No arm in this project has
+#      ever been asked for this.
+#   2. bond outlier fraction against 3.80 +/- 0.10 A below 0.5 somewhere in the
+#      band. The MEAN is not the gate -- it is already near-native at small
+#      sigma by cancellation, and the constraint is what has never moved
+#      (0.97-0.99 in every bin of every arm so far).
+#   3. only then a basin radius, and the Spearman against backbone B-factor.
+# Failing 1 refutes the narrow-band diagnosis above and sends the question back
+# to the objective rather than the band.
+[mvp_narrow]
+inherits = "seqgen"
+[mvp_narrow.inputs]
+sigma_max = 2.0
+sigma_min = 0.5
+
+# Its control, so the sequence ablation survives the band change: same band,
+# both switches off.
+[mvp_narrow_null]
+inherits = "nullinput"
+[mvp_narrow_null.inputs]
+sigma_max = 2.0
+sigma_min = 0.5
