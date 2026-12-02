@@ -24,7 +24,13 @@ residues** of the L2 distance between the two, D = 1024, length-residualised.
 
     fold-switch (Morpheus, 197 vs 189)   AUROC 0.770 [0.719, 0.817]
     ATLAS per-residue vs mean RMSF       median within-protein rho 0.396
-      ... controlling for pLDDT                                 0.211
+                                         (headline, 1,290 proteins)
+    confound control, STRATIFIED SUBSET of 300 ATLAS proteins
+      unadjusted                                                0.387
+      ... controlling AIUPred alone                             0.366
+      ... controlling pLDDT alone                               0.211
+      ... controlling both jointly                              0.210
+      pLDDT and AIUPred correlate at median rho                 0.257
     Tsuboyama de novo vs dG_unfold       partial rho 0.031 (p = 0.71)
     OC85 open/closed (n = 21)            AUROC 0.902
     buried phosphosites (n = 492)        AUROC 0.930, site-level NS
@@ -171,3 +177,57 @@ the discussion already contains, which is the worst available way to be wrong.
 No confidence intervals for the four AUROCs appear in the text (Fig 4B error
 bars are image data), so the real-versus-underpowered branch is not settleable
 from text either way.
+
+## Two corrections to the table above, and a published datum against the premise under every per-residue deliverable
+
+The confound table above **has been corrected in place** rather than appended
+to, because it is data and a wrong table traps a later reader. Two errors, both
+relayed by the peer session from its own extraction:
+
+  1. **The conditioning chain is on a stratified subset of 300 ATLAS proteins,
+     not the 1,290.** The 1,290 carries the headline 0.396. Written here as
+     though 0.211 were conditioned off the headline on the same set.
+  2. **The intermediate step is what carries the subsumption claim and both
+     sessions had only the endpoints.** AIUPred alone moves 0.387 to **0.366**;
+     pLDDT alone takes it to 0.211. **pLDDT does nearly all the work and
+     AIUPred adds 0.001 on top**, with the two correlating at median rho 0.257.
+
+PROTEUS **v1 is current** -- checked against the bioRxiv API with a working
+positive control, the same call correctly returning three ProteinEBM versions
+-- so there is no later version that might have added CIs to the four
+open/close cells. The fold-switch AUROC does carry one, **0.770
+[0.719, 0.817]**, so that asymmetry is checked rather than assumed.
+ProteinEBM has a **v3** (2026-03-18), every headline number byte-identical to
+v2; cite v3, revise nothing.
+
+## The site-level null, which is the first evidence on the shared premise and points the wrong way
+
+The authors report that the score **cannot discriminate phosphorylated from
+non-phosphorylated buried residues within the same protein**, stated as
+consistent with the signal residing in whole-protein properties.
+
+**That is published evidence against "per-residue decomposability implies
+per-residue meaning" -- from the authors of the per-residue method.** It is the
+first datum either project has on the premise under
+[[an-existing-energy-already-decomposes-per-residue-and-nobody-computed-it-so-the-first-move-is-an-inference-pass-not-a-build]],
+outcome 1 and outcome 2 alike, and it points against.
+
+It does not settle the ProteinEBM case: different model, different quantity,
+and a score built from a sequence-versus-structure embedding difference has a
+clearer route to being whole-protein than a sum of per-residue residuals does.
+**But it raises the prior that a per-residue readout of a whole-protein-trained
+score is empty, and that prior now applies to our own readout.**
+
+### Which promotes the strand-swap test from cheapest to decisive
+
+The S2/S3 strand-swap check registered above was ordered first because it is
+interpretable without a label set. **It is now first for a stronger reason: it
+is a within-protein localisation test, which is exactly the test PROTEUS
+failed.** So it is a direct replication of the only datum on the shared
+premise, on a different architecture, for two structures and one forward pass.
+
+If `per_residue_energy` elevates at the swapped strands, the premise survives
+on a second architecture where it failed on the first. If it does not, two
+independent methods agree that these scores are whole-protein quantities
+wearing a residue index -- which would be a result rather than a
+disappointment, and would bear on outcome 1 and outcome 2 together.
