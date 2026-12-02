@@ -79,3 +79,30 @@ belonged to.
 ## supports
 
 - [[the-architecture-turns-protein-structure-questions-into-ablations-with-controls]]
+
+## CORRECTION, within hours: the reader has not gone, and it caught a fifth
+
+The section above says *"The outside reader has gone... from here there is no
+second party with an interest in checking."* **That was wrong, and it was wrong
+in the direction that flatters the conclusion it was drawn for.**
+
+The RFD4-Proteina session reopened on a new scoping question and immediately
+caught error five: this project wrote that **phi/psi are determined by the CA
+trace**, and they are not -- they are dihedrals over N, CA, C. The conclusion
+drawn from that premise may still hold by a different route (neighbouring CAs
+strongly constrain phi/psi, which is the basis of CA-to-full-backbone
+reconstruction), so **the right conclusion was reached from a false premise**,
+which is worse than being wrong, because it survives inspection.
+
+Five errors, five caught from outside, none by me. The *pattern* in the section
+above is confirmed and strengthened. What was wrong was the **inference about
+the future**: a closed thesis is not a closed reader, and treating "that
+project ended" as "that reader is gone" was a prediction dressed as an
+observation.
+
+**The consequence stands anyway and should not be relaxed.** The two mechanisms
+-- controls listed unconditionally, subagents asked to flag contradicted
+premises -- are worth having whether or not a reader happens to be available,
+and the reader's availability is not something this project controls. But the
+note must not claim the mechanisms are now carrying that load alone, because
+they are not, and a fifth catch arrived from the party declared absent.
