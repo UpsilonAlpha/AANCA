@@ -274,3 +274,25 @@ it is put to him with the reasoning above, and the ProteinEBM weight-release
 check gates outcome 1 either way: if the weights are out, one inference pass
 over their checkpoint tests outcome 1's deliverable before this project builds
 anything for it.
+
+### A second argument for outcome 2, and it is the first thing the equivariance result buys
+
+ProteinEBM is **non-equivariant by design** and applies a random rotation and
+translation before every scoring pass, so its per-residue energy is not
+frame-invariant: `e_i` depends on the molecule's lab-frame orientation, and
+only its expectation over draws is well defined.
+
+**The rule here is O(3)-equivariant by construction** -- every network input is
+built from squared interatomic differences -- so its per-residue energy is
+invariant to rotation *and* reflection exactly, with no augmentation variance to
+average away.
+
+So the second argument for outcome 2 is not readability or parameter count: **the
+quantity is well-defined in the first place.** A per-residue energy that varies
+with lab-frame orientation is not a physical quantity even where its
+expectation is useful.
+
+**And this is the first thing the equivariance result buys rather than costs.**
+It has been filed all day as the limitation that makes a right-handed helix
+unlearnable
+([[the-rule-cannot-prefer-a-hand-but-that-is-not-why-there-is-no-secondary-structure]]).

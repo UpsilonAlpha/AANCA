@@ -162,3 +162,71 @@ programmes; a negative result costs both the same premise.
 So although the deliverable it most resembles is outcome 1 here, whichever
 session runs it, both learn the same thing. **The licence gate binds at
 publication and not at computation**, so it delays nothing except saying so.
+
+## The readout's protocol, registered before it is run
+
+Relayed from the other session's read of the released repository; **code not
+inspected here.**
+
+### The gap is checkable rather than impressionistic
+
+`protein_ebm/model/ebm.py` lines 299-304 compute
+`per_residue_energy = energy_values * mask_for_energy` and `compute_energy`
+returns it as a first-class output. A grep of all eight shipped scripts and
+notebooks returns **zero occurrences**, across two preprint versions. So the
+claim is *"computed on every forward pass and consumed by none of eight shipped
+scripts"*, not *"nobody thought to decompose it"* -- the first is checkable by
+anyone with the repository, the second was a claim about intent. There is also
+no decomposition to implement, only a field to read.
+
+### The noising answer, and the null it hands over
+
+`--ensemble_size` defaults to 0, so **no noise is added**: clean coordinates,
+`t` entering only through the time embedding. **But `center_random_augmentation`
+applies a random rotation and translation before every scoring pass and the
+architecture is non-equivariant by design**, so per-residue values need
+averaging over **augmentation** draws rather than noise draws.
+
+**Which means the readout has a free null, registered unconditionally:**
+
+    signal   spread of mean e_i ACROSS residues, one structure
+    null     spread of e_i ACROSS augmentation draws, one residue
+
+If those are comparable the per-residue profile is frame noise wearing a
+residue index and no correlation with tolerance is interpretable. It costs
+nothing -- a second statistic over draws already being made. Caveat against our
+own point: if the augmentation is applied in training the model will have
+learned approximate invariance and the null may be small, which is still to be
+measured rather than assumed.
+
+### Two further controls the code makes mandatory
+
+  * **Both checkpoints.** v2 states *"MD finetuning was unnecessary for
+    obtaining strong performance on structure ranking"* while the README
+    recommends the MD-finetuned `model_6` for scoring. Compute the readout on
+    model 6 **and** its pretrained-only counterpart; agreement is a
+    precondition for believing either, and disagreement is a finding about the
+    energy rather than an obstacle.
+  * **`--template_self_condition` is off by default** and is needed for their
+    coordinates-into-both-channels setting, so it must be stated explicitly or
+    a run silently measures something else. Decoy statistic confirmed as
+    mean-of-per-target Spearman from the per-target loop.
+
+### Run the published failures before the correlation
+
+v2's Figs S2 and S3 are annealing runs whose lowest-energy samples are
+**strand-swapped on NuG2 and Protein L** -- localised, published,
+author-diagnosed failures of the global energy. First question for the readout:
+**does `per_residue_energy` elevate at the swapped strands?** If yes, the
+per-residue field carries what the global sum discards, demonstrated on the
+authors' own failure cases rather than on a correlation. If no, that is the
+sharpest available negative. Interpretable without a label set, so it precedes
+the ATLAS correlation.
+
+### v2 moved nearly every number
+
+ddG 0.554 -> **0.686** with the comparator now ESM3 at 0.641 rather than
+ProteinMPNN; structure prediction splits into an easy-target win and a
+**hard-target loss**, v1's "60% above TM 0.5" dropped; fast folders 12 -> 11 on
+a tighter 3.5 A criterion. **Three checkpoints behind three headline numbers**,
+which is what makes the both-checkpoints control mandatory.
