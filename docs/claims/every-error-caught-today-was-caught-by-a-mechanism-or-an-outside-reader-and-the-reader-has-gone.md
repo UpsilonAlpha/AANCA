@@ -106,3 +106,43 @@ premises -- are worth having whether or not a reader happens to be available,
 and the reader's availability is not something this project controls. But the
 note must not claim the mechanisms are now carrying that load alone, because
 they are not, and a fifth catch arrived from the party declared absent.
+
+## SECOND CORRECTION: mechanism 1 has the defect it was written to fix
+
+The RFD4-Proteina session named a failure mode about itself -- *"I treated the
+principle as learned because it was written, when what it needed was
+re-deriving against the new design. A stated principle does not transfer
+itself"* -- after this project caught it misapplying, an hour after drafting it,
+the ICH E10 asymmetry it had itself written down.
+
+**That observation defeats mechanism 1 above as worded.** "Briefs must list
+controls and naive baselines as required outputs with no outcome gating" is a
+**written rule**, which is precisely the class of thing just demonstrated not
+to transfer. A rule was registered as the fix for a judgement failure without
+noticing it shares the failure's mechanism.
+
+**Sharpened form, which replaces mechanism 1:** a brief must state **the
+control for this design**, named and specific, rather than cite the standing
+rule.
+
+    does not transfer   "compute the naive baseline unconditionally"
+    transfers           "regress amino-acid identity off the same features
+                        with the same code, and read the phi/psi null only
+                        relative to that ceiling"
+
+The first is satisfiable while picking the wrong baseline. The evidence that it
+does not transfer is two instances in one day: the other project wrote the
+principle and violated it an hour later, and this project registered it this
+morning in the form that would have permitted the same violation.
+
+## And the one asymmetry that held all day, with the case that tested it
+
+Every correction either project accepted unverified today **narrowed** a claim.
+The one claim exchanged that would have **enlarged** a deliverable was this
+project's weakening of its own shape objection, in the other project's favour
+-- and they declined to accept it, registering a coordination-number column to
+measure it instead.
+
+**So the rule was exercised in the only place it could have been, by the party
+it favoured, against their own interest.** Stated without that case it reads as
+luck; with it, it is a disposition that was tested once and held.

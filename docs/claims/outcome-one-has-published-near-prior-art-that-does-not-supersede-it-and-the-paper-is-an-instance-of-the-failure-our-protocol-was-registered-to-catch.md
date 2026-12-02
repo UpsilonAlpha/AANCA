@@ -78,3 +78,40 @@ before.
 ## supports
 
 - [[three-outcomes-a-protein-scientist-could-use-and-the-test-each-has-to-pass]]
+
+## The two criticisms land on different numbers, and a third clause stops the attack overreaching
+
+The confound collapse and the development-set headline are not merely
+independent failures -- **each of the paper's two most quotable numbers carries
+exactly one of them, and a different one**:
+
+    criticism              hits                      status on the other
+    selected on dev set    fold-switch AUROC 0.770   confound control untested
+    confound collapse      ATLAS per-residue 0.396   evaluated post-selection
+
+The paper states that benchmarks after score selection were evaluated once
+selection was complete, so the ATLAS per-residue number -- **the one bearing on
+outcome 1** -- is clean of the selection criticism, and the fold-switch
+headline is clean of the confound criticism. So the criticism that matters
+depends on which number is being attacked and why: selection for a write-up
+about evaluation practice, confound collapse for a write-up about per-residue
+flexibility.
+
+**And the third clause is required or the attack overreaches.** The
+post-selection benchmarks are immune to both and are underpowered: OC85
+AUROC 0.902 at **n = 21**, buried phosphosites 0.930 with site-level
+discrimination **not significant**.
+
+Honest summary, three clauses: *the headline was selected on its own test set,
+the per-residue number is confound-fragile, and the numbers clean of both are
+underpowered.*
+
+## What in this read is least reliable
+
+Recorded so that it is not cited beyond its evidence. **The scoring formula is
+an image in the source HTML and was not read.** The description of
+`l2_delta_max` above is prose-and-Methods derived: the aggregation over
+residues (max), the comparison to the mean of the K runs, and the plain-L2
+distance are all unconfirmed against the equation. The closing ~12,800
+characters (references 26-32, navigation) were not read either, so a limitation
+stated only there would be missed. Everything else is from text read verbatim.
