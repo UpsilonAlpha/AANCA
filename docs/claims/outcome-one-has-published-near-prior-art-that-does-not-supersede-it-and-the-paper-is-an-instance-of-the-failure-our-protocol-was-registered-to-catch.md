@@ -143,3 +143,31 @@ order a 0.09 AUROC gap: *either the inversion is real, and the score's relation
 to conformational change runs the wrong way, or the benchmarks are too small to
 order -- and either way the TM stratification cannot be cited as evidence that
 the score tracks plasticity.*
+
+### WITHDRAWN to a narrow form: the authors found the inversion first and named it
+
+The section above is the sixth premise error of the day and it is ours. **The
+paper already contains the inversion, calls it counter-intuitive in those
+words, and offers a construct for it**, verbatim from the other session's
+extraction:
+
+> This counter-intuitive result suggests that PROTEUS detects the
+> conformational plasticity of a sequence rather than the magnitude of its
+> largest observed structural excursion.
+
+They also attribute OC23's non-significance to *"the limited statistical power
+with n = 23"* and concede *"larger open/closed benchmarks would be needed to
+confirm these trends."* So the "either real or underpowered" framing above was
+not a dilemma the authors had missed; it is their own disclosure.
+
+**What survives**, and it is much weaker: the interpretation is **post-hoc and
+not independently tested**, so the TM stratification neither supports nor
+refutes the construct -- **uninformative rather than damning**. Under their
+reading TM-monotonicity is not required, and nothing in the paper tests that
+reading against an alternative.
+
+Written in the earlier form it would have been a referee announcing something
+the discussion already contains, which is the worst available way to be wrong.
+No confidence intervals for the four AUROCs appear in the text (Fig 4B error
+bars are image data), so the real-versus-underpowered branch is not settleable
+from text either way.

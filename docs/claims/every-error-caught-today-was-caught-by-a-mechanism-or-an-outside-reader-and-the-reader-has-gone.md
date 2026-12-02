@@ -183,3 +183,20 @@ unflagged contradicted premises -- and have **no bearing on the class that
 accounted for five of today's errors**. They should not be described as
 covering a gap they cannot reach, which is how the first section positioned
 them.
+
+### Instance six, and it confirms the structural reading rather than extending it
+
+**Ours**: a construct-validity objection drafted against PROTEUS's TM
+stratification, where the paper already names the inversion
+*"counter-intuitive"* and offers a construct for it. Caught by the other
+session an hour after this project caught instance five of theirs.
+
+Six instances, **all six caught by the other party, none by an author, none by
+a mechanism**. The structural reason given above holds for this one too: the
+objection was *well-formed* and would have passed any gate, because gates test
+outputs and nothing about the output was malformed. What was wrong was a
+premise about what the source contained.
+
+**The practical consequence, which both sessions have now recorded**: the
+cross-session read is not an addition on top of the two mechanisms, it is the
+**only** thing covering this class at all.
