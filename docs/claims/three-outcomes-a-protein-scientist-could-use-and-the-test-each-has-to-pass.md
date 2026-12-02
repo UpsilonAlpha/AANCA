@@ -296,3 +296,23 @@ expectation is useful.
 It has been filed all day as the limitation that makes a right-handed helix
 unlearnable
 ([[the-rule-cannot-prefer-a-hand-but-that-is-not-why-there-is-no-secondary-structure]]).
+
+#### And that argument has a cost, stated in the same breath
+
+The favourable framing above must not stand uncosted. **Exact O(3) invariance
+includes invariance to reflection, which is the same property that makes a
+right-handed helix unlearnable here**
+([[the-rule-cannot-prefer-a-hand-but-that-is-not-why-there-is-no-secondary-structure]]).
+The invariance group that buys well-definedness is too big by exactly one
+generator.
+
+    what is wanted   exact SO(3): well-defined AND chirality-aware
+    what is here     exact O(3):  well-defined, chirality-BLIND
+    ProteinEBM       approximate SO(3): chirality-aware, estimator only
+
+**All three positions are compromised, and this one is compromised in the
+dimension that matters most for protein geometry.** The `[energy_chiral]` arm
+queued on Bunya is exactly the attempt to break O(3) down to SO(3) with a
+signed triple product -- to keep the well-definedness and lose the achirality.
+Until it reads out, the well-definedness argument is an argument for a rule
+that cannot prefer a hand.

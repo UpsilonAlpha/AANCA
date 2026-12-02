@@ -236,3 +236,28 @@ task, not standing principles above it.**
 
 The first is a sentence that will be true and unapplied next time. The second
 is something a subagent either produced or did not.
+
+## A seventh instance, caught by neither a gate nor a reader, which adds a third category
+
+The peer session caught one of its own: a gate node reading *"rigid rotation
+returns exactly 1.0"*, which is a **TM-score label check and not a latent
+check**, sitting where anyone scanning for frame-invariance would read it as
+the answer. **Caught by audit, by the author, on their own earlier writing.**
+
+**The structural claim above survives**, because an audit is not a gate -- it is
+adversarial reading of reasoning, performed by the author at a temporal
+distance. But it is a **third category** this note did not have, and it is the
+only one with no dependency at all:
+
+    peer session          6 of 7   has the record, cannot be relied on to exist
+    audit of the record   1 of 7   unilateral, free
+    briefed subagent      1 of 7   unilateral, costs a paragraph
+
+**And its mechanism is specific rather than "re-read things".** The line that
+nearly passed was written for a different purpose and was correct for that
+purpose; what caught it was reading it against a **new** question. So the brief
+content is *"quote what the record already says about this question, verbatim,
+before answering it"* -- not a principle about carefulness.
+
+At n = 1 this does not beat the subagent. It costs nothing, which is the whole
+of its case.
