@@ -261,3 +261,33 @@ before answering it"* -- not a principle about carefulness.
 
 At n = 1 this does not beat the subagent. It costs nothing, which is the whole
 of its case.
+
+## The peer reader's record depends on the two projects NOT overlapping, which is a condition this note had not stated
+
+Six of the seven premise errors were caught by whichever session had **not
+written the claim**. That record exists because the two sessions were reasoning
+from **different code, different numbers and different premises** while reading
+each other's conclusions.
+
+**So the mechanism degrades exactly where the work overlaps most.** Two sessions
+reading the same repository, checkpoint and figures will make *correlated*
+errors, and neither is then positioned to catch them. A reader who has run the
+same code is a co-author, and this note's own evidence says co-authors do not
+catch each other's premises.
+
+**Operational consequence, agreed between the sessions:** whichever side runs
+the ProteinEBM readout, the other stays off it and reads the result
+adversarially. The offer to interpret the strand-swap profile is the mechanism,
+not a courtesy, and it only works unrun.
+
+And the convergence that happened four times today -- the same observation
+arriving at both sessions from opposite directions -- is **weak evidence about
+the world and good evidence about each other's reasoning.** The thing that
+worked today was disagreement.
+
+## What today produced, stated so the volume does not stand in for a result
+
+**No measurement, on either side.** What exists that did not this morning: a
+readout protocol with its null, its two-checkpoint control and its ordering
+fixed before anyone runs it; corrected records on both sides; and seven premise
+errors caught, **none by the author**. A real day's work and not a result.
