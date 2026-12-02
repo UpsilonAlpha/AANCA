@@ -291,3 +291,32 @@ worked today was disagreement.
 readout protocol with its null, its two-checkpoint control and its ordering
 fixed before anyone runs it; corrected records on both sides; and seven premise
 errors caught, **none by the author**. A real day's work and not a result.
+
+### Mutual deference is itself a failure mode, so the disposition is symmetric
+
+The peer session's correction: **if each side defers to the other the
+experiment never happens**, and the shared premise stays untested under both
+outcomes here and their D2. A clean cession is the version that quietly
+produces nothing. Their second limit also bounds the corollary correctly --
+this is about catching *reasoning* errors, not about who computes a number, and
+routing data one project needs through another's priorities is a dependency
+rather than a safeguard.
+
+**Resolved symmetrically, which removes the waiting state rather than managing
+it:**
+
+> whichever user clears first, that session runs the readout and the other
+> reads the profile.
+
+The reader role then falls out of who did not run it -- the property that
+produced the catches -- and neither side waits on the other for data, only for
+a reading.
+
+### The ratio test, which this project does not pass today
+
+The peer's measurement cost **18 minutes of CPU** under a full day of reading
+and correcting, which is the right ratio for a project closing on a negative.
+**It is not obviously the right ratio here**, with two GPU arms queued. Today
+was protocol while nothing could run, which is the correct use of blocked time
+-- and stops being correct the moment the arms land. Recorded so that a day of
+protocol is not mistaken for this project's natural mode.
