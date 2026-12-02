@@ -146,3 +146,40 @@ measure it instead.
 **So the rule was exercised in the only place it could have been, by the party
 it favoured, against their own interest.** Stated without that case it reads as
 luck; with it, it is a disposition that was tested once and held.
+
+## THIRD CORRECTION: the mechanisms cannot reach the class that caused most of today's errors, and the reason is structural
+
+Five instances today of **right conclusion from a false or loose premise**,
+across two projects:
+
+  1. phi/psi are determined by the CA trace (ours; they are dihedrals over
+     N, CA, C).
+  2. the sequence-only pass is "early in" the trajectory (ours; it is t = 0).
+  3. OC85's n must be a transcription slip because the name says 85 (ours; the
+     name is a TM-score threshold).
+  4. the ICH E10 asymmetry applied to a four-cell probe design (theirs, an hour
+     after drafting the asymmetry).
+  5. a phi/psi null ends the deliverable (theirs; the paper states the division
+     of labour between anchor and latent outright).
+
+**Every one was caught by the other party. None by the author, and none by a
+mechanism.**
+
+### The reason, which the sections above missed
+
+**A registered gate tests an output against a criterion, and this error class
+produces correct outputs.** The gate machinery is blind to it *by
+construction*, not by oversight: `+1.632` was caught because the number failed
+its gate, and a false premise with a true conclusion fails nothing.
+
+So the first section's line -- that the two mechanisms are "not a substitute
+for a reader" -- was right but filed as a limitation. **It is a category
+difference.** The only thing that catches a premise error is adversarial
+reading of the reasoning, which is a reader and cannot be a rule.
+
+**Consequence, and it is a narrowing rather than a new mechanism:** the two
+mechanisms are correctly aimed at the class they do catch -- ungated controls,
+unflagged contradicted premises -- and have **no bearing on the class that
+accounted for five of today's errors**. They should not be described as
+covering a gap they cannot reach, which is how the first section positioned
+them.

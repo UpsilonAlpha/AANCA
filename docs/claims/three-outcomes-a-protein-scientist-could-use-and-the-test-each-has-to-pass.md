@@ -244,3 +244,33 @@ harmonic, sequence-blind case.
 ## supports
 
 - [[a-local-per-residue-rule-can-build-a-protein-backbone]]
+
+## The prior art inverts the ranking, and the inversion is Ulban's call to make
+
+Two near-prior-art instances now sit on **outcome 1** and none on outcome 2:
+
+    outcome 1   per-residue conformational tolerance from one structure
+                PROTEUS      plasticity from a generative model's latents
+                ProteinEBM   per-residue ||r^(i)||^2, a denoising-difficulty
+                             measure, which is tolerance rather than strain
+                neither computed the per-residue number
+
+    outcome 2   an explicit local potential over backbone conformational
+                basins, readable term by term
+                nothing found
+
+**What survives both instances is the one word "readable".** A squared residual
+norm is per-residue decomposable but has no terms in it, and 85M parameters is
+unreadable at any level, where a 6,432-parameter rule with a two-layer `phi_e`
+can carry named terms over named geometry
+([[an-existing-energy-already-decomposes-per-residue-and-nobody-computed-it-so-the-first-move-is-an-inference-pass-not-a-build]]).
+
+**That is the first argument for outcome 2 over outcome 1 on grounds other than
+the ranking itself** -- and it points the opposite way to the ranking, which put
+outcome 1 first and outcome 2 second.
+
+**Recorded, not acted on.** The ranking was Ulban's, the evidence for inverting
+it is put to him with the reasoning above, and the ProteinEBM weight-release
+check gates outcome 1 either way: if the weights are out, one inference pass
+over their checkpoint tests outcome 1's deliverable before this project builds
+anything for it.

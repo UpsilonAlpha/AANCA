@@ -115,3 +115,31 @@ residues (max), the comparison to the mean of the K runs, and the plain-L2
 distance are all unconfirmed against the equation. The closing ~12,800
 characters (references 26-32, navigation) were not read either, so a limitation
 stated only there would be missed. Everything else is from text read verbatim.
+
+## A fourth criticism, and it is about construct validity rather than statistics
+
+The other session's `pdftotext` read settles the benchmark names, twice in the
+primary text: **OC23 is TM-score < 0.85 between states, OC85 is TM-score >
+0.85.** The numbers are thresholds, not member counts, so n = 21 for OC85 is
+consistent -- and a flag raised here against our own figures, that OC85's n
+looked like a transcription slip, is withdrawn.
+
+**But the thresholds invert the reading of all four cells.**
+
+    OC23   TM < 0.85, LARGER change    vs monostate 0.808   vs ATLAS rigid 0.776 (rho 0.071, p = 0.16)
+    OC85   TM > 0.85, SMALLER change   vs monostate 0.902   vs ATLAS rigid 0.872 (rho 0.189)
+
+**The score does better where the two conformational states are more alike, and
+the ordering is monotone in that direction across all four cells, under both
+comparators.** A plasticity detector should get easier as the conformational
+change grows, not harder.
+
+This is independent of the other two criticisms -- it does not care about
+development-set selection or confound fragility -- and it lands on the one
+benchmark that was clean of both.
+
+**Stated so that it holds on either branch**, since n = 21 and n = 23 cannot
+order a 0.09 AUROC gap: *either the inversion is real, and the score's relation
+to conformational change runs the wrong way, or the benchmarks are too small to
+order -- and either way the TM stratification cannot be cited as evidence that
+the score tracks plasticity.*
