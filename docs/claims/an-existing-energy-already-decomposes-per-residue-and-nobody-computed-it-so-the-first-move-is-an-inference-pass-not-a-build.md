@@ -150,3 +150,15 @@ A promotion argued from a count, where the count came from a stale source and
 the remaining sample was not independent. The reasoning was sound and the
 premise was not, which is the day's sixth instance of that shape and the second
 caused by a stale source.
+
+### The readout tests a premise shared by both projects, so it is not one project's branch
+
+If ProteinEBM's per-residue residual carries real tolerance signal, that
+establishes **per-residue decomposability implies per-residue meaning** -- the
+assumption under this project's outcomes 1 and 2 *and* under the other
+project's per-residue sidechain term. A positive result supports both
+programmes; a negative result costs both the same premise.
+
+So although the deliverable it most resembles is outcome 1 here, whichever
+session runs it, both learn the same thing. **The licence gate binds at
+publication and not at computation**, so it delays nothing except saying so.

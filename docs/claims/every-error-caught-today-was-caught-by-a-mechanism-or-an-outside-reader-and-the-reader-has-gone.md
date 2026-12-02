@@ -200,3 +200,39 @@ premise about what the source contained.
 **The practical consequence, which both sessions have now recorded**: the
 cross-session read is not an addition on top of the two mechanisms, it is the
 **only** thing covering this class at all.
+
+## "Make the reader deliberate" has an answer, and it is weaker than the thing it replaces
+
+The sections above establish that no rule reaches the premise-error class and
+that the only thing with a six-for-six record -- a second party reading the
+reasoning -- exists because two projects happened to overlap. The remaining
+question is what can be made deliberate.
+
+**The answer is the ask, not the reader: a subagent briefed to attack the
+premises of a conclusion, with the premise list as a required output.**
+
+    deliberate   a briefed adversarial read of the reasoning   1 of 6
+    coincidental a second project reading the same claims       5 of 6
+
+**Stated at its real strength, which is thin.** One of today's six was caught
+that way, a subagent flagging a contradicted premise rather than working around
+it. The other five came from the peer session. So the honest position is not
+that the deliberate reader replaces the coincidental one: **the coincidental
+reader has the record and cannot be relied on to exist; the deliberate one has
+one instance and can.** Run both, claim neither is sufficient.
+
+### And a list of rules is still a list of rules
+
+The peer session's standing note ends *"do not write another rule as the fix,
+because writing the rule down is the thing that demonstrably failed"* -- above
+three written rules. The resolution is the one this project already reached for
+mechanism 1: **those items are the content a brief must carry for a given
+task, not standing principles above it.**
+
+    does not transfer   "check whether the authors raised this objection"
+    transfers           "list the premises this conclusion rests on and say
+                        whether each is true in the source" as a required
+                        output of this brief
+
+The first is a sentence that will be true and unapplied next time. The second
+is something a subagent either produced or did not.
