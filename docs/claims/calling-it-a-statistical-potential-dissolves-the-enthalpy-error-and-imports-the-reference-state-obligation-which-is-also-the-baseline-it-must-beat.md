@@ -89,6 +89,50 @@ nothing to do with latents being a lossy compression.
 **So: either both arms get a reference state, or neither does.** Same matched-
 control logic as every other comparison settled today.
 
+## The database test's power lives entirely in the split, and a random split destroys it
+
+They took the database-independence control and added the property this project
+had not claimed for it: **it is the only affirmative test registered tonight
+whose null is informative.** The ITC partition correlation is uninformative when
+null because the derivation was never available; the meter comparison inherits
+a fitted subtraction; **database dependence is decisive evidence against
+physicality.** First cheap route to a clean no.
+
+**And it fails on the obvious split**, which is the gate pathology from one
+round earlier arriving one level down. Two halves of the PDB are not two
+databases: they share refinement conventions, resolution distributions,
+deposition era, software lineage and homologues. A random split gives two
+statistically identical samples, so a database-**dependent** potential agrees
+with itself and **passes.** The easiest way to satisfy *"rankings agree across
+databases"* is for the databases not to differ -- which is exactly the
+`quantity below threshold` failure, restated
+([[the-chiral-feature-destroys-the-fixed-point-from-the-prior-while-leaving-the-training-loss-indistinguishable]]).
+
+    homology-clustered   halves sharing no sequence neighbours, or the test
+                         measures memorisation rather than the database
+    resolution band      high against medium -- the likeliest axis for a
+                         learned potential to inherit refinement convention
+    era / software        across a change in refinement practice
+    method               X-ray against cryo-EM, where systematic errors
+                         differ in KIND rather than degree
+
+**And the citation only licenses the test in the stronger form:** DFIRE was
+compared against RAPDF and KBP across **genuinely different databases**, not
+across halves of one.
+
+**The design rule, which is their own second question turned on their own
+test:** choose the split by asking what would make a database-dependent
+potential *fail*, then split on that. If no axis can be named along which a
+dependent potential would disagree with itself, the test has no power however
+cleanly it runs.
+
+**Their asymmetry is right and bounds the pass:** independence is necessary and
+not sufficient, since a potential could be database-independent and still have
+learned a universal crystallographic artefact. The second arm that separates
+those two is a **non-crystallographic** holdout -- NMR ensembles or cryo-EM --
+which is the only split that makes "artefact of the PDB" and "physics" come
+apart.
+
 ## supports
 
 - [[three-outcomes-a-protein-scientist-could-use-and-the-test-each-has-to-pass]]
