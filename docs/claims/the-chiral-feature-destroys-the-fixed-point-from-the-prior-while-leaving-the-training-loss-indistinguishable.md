@@ -139,6 +139,54 @@ displacement from the start exceeding a stated minimum -- so that *not moving*
 fails. That is the matched-magnitude positive control applied to this script,
 and `prior_fixed_point.py` should not report `BUCKET 1` again until it has one.
 
+## Normalising rg by chain length separates three behaviours, and the registered verdict is ANTI-correlated with generating structure
+
+The departure column added to `prior_fixed_point.py` divides `rg` by the
+prior's own scale, `2.2 N^0.38`, which the trainer scales the start state to
+**exactly**. Applied to all three readouts:
+
+    plain  @ 6000   rg/rg0 0.772-0.875  median 0.828   steps median 146
+                    MOVED, then SETTLED
+    chiral @ 9500   rg/rg0 0.646-0.998  median 0.762   steps median 500
+                    MOVED FURTHER, NEVER SETTLED
+    plain  @20000   rg/rg0 0.980-1.000  median 1.000   steps median   2
+                    NEVER MOVED
+
+**Two corrections to this project's own record above.**
+
+**It is 15 of 15 frozen, not 13 of 15.** Reading raw `rg` made `6SHR` (64
+residues, `rg` 10.49) and `1CHH` (107, 12.99) look like movers; normalised they
+are **0.980** and **0.999**. The whole of `last.pt` sits in 0.980-1.000. Raw
+`rg` is not comparable across chain lengths and this project compared it
+anyway.
+
+**And the chiral arm is not dead -- it is non-convergent, which is a different
+failure.** Its median `rg/rg0` is **0.762**, *more compact than plain at
+update 6000*, so it finds compact states more aggressively and then will not
+stop. Frozen and wandering are different failure modes, not degrees of one, and
+the between-arm claim remains withdrawn only because **update count** separates
+the checkpoints -- not because the two arms failed the same way. They did not.
+
+### The criterion's verdict runs backwards
+
+    plain  @20000   never moves            BUCKET 1: YES
+    chiral @ 9500   moves, never settles   BUCKET 1: NO
+    plain  @ 6000   moves, then settles    BUCKET 1: YES
+
+Across the three readouts the registered verdict is **anti-correlated with
+actually producing a structure**: the only readout that generates nothing scores
+the same as the only readout that works, and the arm that at least leaves the
+prior scores worst. The gate is not merely passable without the property -- on
+this evidence it **prefers** its absence, because not moving is the cheapest way
+to satisfy a displacement bound.
+
+**The repair is still a registration decision and still not taken.** The column
+and a NOTE now print beside the verdict; the verdict's definition is untouched,
+because revising a criterion after seeing a result it mis-scored is
+outcome-fitting however well-motivated
+([[every-error-caught-today-was-caught-by-a-mechanism-or-an-outside-reader-and-the-reader-has-gone]]).
+What the script now guarantees is that the next reader cannot miss it.
+
 ## supports
 
 - [[the-local-energy-build-registered-before-it-runs]]

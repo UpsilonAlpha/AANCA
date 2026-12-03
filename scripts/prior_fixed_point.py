@@ -112,6 +112,15 @@ TRAINERS = (
 #: was given", which is the default and the registered comparison.
 LABEL_CHOICES = FOLD_CLASSES + ("unconditional",)
 
+#: The prior's radius of gyration, ``2.2 * N**0.38`` A. `scripts/train_denoise.py`
+#: scales the start state to **exactly** this, so `rg / rg0 == 1.000` in the
+#: table below means the sample never left the Gaussian cloud. Restated here
+#: rather than imported because `train_denoise.py` is a protected file and this
+#: probe reads its constants without depending on its module surface;
+#: `scripts/generation_metrics.py` carries the same pair for the same scaling.
+PRIOR_RG_COEFF = 2.2
+PRIOR_RG_EXPONENT = 0.38
+
 
 def _module(name: str):
     """A `scripts/` file as a module -- `scripts/` is not a package."""
@@ -281,6 +290,7 @@ def main() -> int:
                 "converged": bool(sample.converged),
                 "last_move": sample.last_move,
                 "rg": sample.radius_of_gyration,
+                "rg0": PRIOR_RG_COEFF * int(topo.n_residues) ** PRIOR_RG_EXPONENT,
             }
         )
 
@@ -288,12 +298,13 @@ def main() -> int:
     diverged = len(samples) - len(finite)
     reached = [s for s in samples if s["converged"]]
     print(f"n {len(samples)}   diverged {diverged}   converged {len(reached)}\n")
-    print("  pdb     res  steps  conv   last_move      rg")
+    print("  pdb     res  steps  conv   last_move      rg     rg0   rg/rg0")
     for s in samples:
         print(
             f"  {s['pdb_id']:6s} {s['n_residues']:4d} {s['steps']:6d}"
             f"  {'YES' if s['converged'] else ' no'}"
             f"  {s['last_move']:10.4f} {s['rg']:7.2f}"
+            f" {s['rg0']:7.2f} {s['rg'] / s['rg0']:8.3f}"
         )
 
     if finite:
@@ -307,6 +318,39 @@ def main() -> int:
             f"the registered tolerance is {options.tolerance:g} A/step, so the "
             f"median sample is {statistics.median(moves) / options.tolerance:.0f}x "
             "outside it"
+        )
+
+    # THE DEPARTURE COLUMN, AND WHY IT IS NOT PART OF THE VERDICT.
+    #
+    # `BUCKET 1` is "max per-step displacement < tolerance within max-steps",
+    # and **a rule that does not move passes it most easily of all**. On
+    # 2026-12-03, `runs/energy/last.pt` (update 20000) stopped 13 of 15 samples
+    # in 1-7 steps at `rg` 13.86-13.90 against a start of exactly 13.90, and
+    # this script printed `BUCKET 1: YES` -- correctly, by the registered
+    # definition, for a motionless rule sitting in the Gaussian cloud.
+    #
+    # `rg0` and `rg/rg0` are printed so that cannot happen silently again: the
+    # start is scaled to EXACTLY `2.2 N^0.38` A, so `rg/rg0 = 1.000` means the
+    # sample never left the prior.
+    #
+    # **The registered verdict is deliberately unchanged, and no threshold on
+    # `rg/rg0` is introduced.** The criterion was registered before the result
+    # and revising it after seeing a result it mis-scored would be
+    # outcome-fitting, however well-motivated. A departure FLOOR -- not moving
+    # fails -- is the right repair and it is a registration decision, not a
+    # patch. Until it is made, the two numbers are reported side by side and
+    # the reader is told the verdict does not test departure.
+    if finite:
+        ratios = [s["rg"] / s["rg0"] for s in finite]
+        print(
+            f"\nrg/rg0 over {len(finite)} finite samples: "
+            f"median {statistics.median(ratios):.3f}  min {min(ratios):.3f}  "
+            f"max {max(ratios):.3f}  (1.000 = never left the prior)"
+        )
+        print(
+            "NOTE: the verdict below tests per-step displacement only and is "
+            "passed most easily by a rule that does not move. Read it against "
+            "the column above."
         )
 
     verdict = (
