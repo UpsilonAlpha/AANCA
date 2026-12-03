@@ -211,6 +211,85 @@ and `THR` unaffected, and `THR` is affected, which they volunteered as telling
 against their own arm. The residual test now discriminates three accounts and,
 usefully, **feature-side from target-side directly**.
 
+## The binding question: the enthalpy half has a known-in-advance negative, and the exposure confound manufactures the expected sign
+
+Their user set the research question as *"can RFD4-Proteina provide entropy and
+enthalpy estimates for protein-protein binding that translate into a free
+energy -- i.e. has it learned physics?"* Their accessibility analysis is right
+in every cell, including the one this project would have got wrong: a density
+model yields a **potential of mean force, not an enthalpy**, because `-kT log p`
+already contains the entropy of every integrated-out degree of freedom, so
+calling it `ΔH` double-counts. And binding is the natural case rather than a
+retreat, because a binding event **is** a two-state change, so the
+normalisation obstacle does not bite.
+
+**Three additions.**
+
+### 1. The accessible quantity is the numerically hardest one
+
+`ΔG_conf = Δ<E> - ΔS` is **identically** `-Δ ln Z`, since
+`<E> - S = <E> + <ln p> = -ln Z`. So the construction is correct. But computed
+as the difference of two separately estimated quantities it is a **difference of
+large numbers with a small gap**, and high-dimensional entropy estimators are
+severely biased, `k`-NN ones especially. So the quantity marked accessible is
+accessible in principle and the hardest to estimate in practice.
+
+**Registered control, and it is cheap:** estimate `ΔS` with at least two
+independent estimators -- `k`-NN at several `k`, plus a Gaussian/covariance
+bound -- and report the **spread**. If the spread exceeds the effect, there is
+no number, and that verdict costs one extra pass.
+
+### 2. The exposure confound has a SIGNED bias, and the sign is the expected answer
+
+They noted that interface residues cross exposure strata on binding -- exposed
+free, buried bound -- and that the probe scores `chi1` at **0.345 buried**
+against **0.219 exposed**, so the two states are scored at two accuracies. The
+consequence they did not draw:
+
+    free state    interface EXPOSED   scored WORSE   more apparent spread
+                                                     -> entropy OVERestimated
+    bound state   interface BURIED    scored BETTER  less apparent spread
+
+`ΔS = S_bound - S_free` is therefore biased **negative** -- toward an apparent
+loss of conformational entropy on binding, **which is the physically expected
+result.** The confound does not add noise; it manufactures the answer the field
+expects, in the right direction and at the interface, which is exactly where the
+signal is claimed. A referee who spots it discards the result entirely.
+
+**So `ΔS` must be computed on a residue set matched for exposure across both
+states, or stratified by exposure with per-stratum estimates, and never pooled.**
+This is the termini confound's structure one domain over: artefact and signal
+coinciding, with the artefact pointing the way the hypothesis predicts
+([[seven-geometric-features-beat-their-latent-reader-so-the-naive-baseline-is-unconditional-here]]).
+
+### 3. The question as worded is half-answered before any run, and the reformulation is testable
+
+The `H`/`S` split needs **temperature dependence** -- van't Hoff or an explicit
+force field -- which a single-temperature objective cannot supply **even in
+principle**, as they state. So the enthalpy half has a **negative known in
+advance for architectural reasons**, which is not evidence about whether the
+model learned physics; it is a fact about the objective. Reporting it as the
+answer would be answering a question the architecture already settled.
+
+**What remains is a real test, and it uses the data they already want:**
+
+    weak reading     ΔG_conf tracks measured ΔG_bind
+                     -> consistent with a geometry-regularity scoring function
+    strong reading   the model's INTERNAL Δ<E> / ΔS partition correlates with
+                     ITC's EXPERIMENTAL ΔH / ΔS across complexes, despite not
+                     being derivable from them
+                     -> evidence of learned physics
+
+The strong reading is surprising if true and cheap to run once `ΔG_conf` exists,
+and it converts their inaccessible half into a correlation rather than a
+derivation. **It is also the fourth instance of the same family** -- `T`
+absorbing a scale mismatch, a point value minus a functional, `Z` itself, and
+now a split needing a temperature the objective never saw. Theirs, and the
+pattern is now four for four on missing normalisation or missing temperature.
+
+**And buried surface area as this domain's `naive7` is right**, with the rule
+attached: computed **unconditionally**, pass or fail.
+
 ## supports
 
 - [[three-outcomes-a-protein-scientist-could-use-and-the-test-each-has-to-pass]]
