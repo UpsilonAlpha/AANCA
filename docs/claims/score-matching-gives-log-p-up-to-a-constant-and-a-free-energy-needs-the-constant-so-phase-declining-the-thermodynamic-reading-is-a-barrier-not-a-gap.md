@@ -114,6 +114,55 @@ cannot read is not needed for this. If VAL is high the beta-branching account
 dies; if VAL is at the floor, three of the four cells are geometry rather than
 failure and "blind at small polars" was the wrong summary twice over.
 
+## Beta-branching falsified at +0.2603, and the two unexplained cells are exactly the two amino acids with a second stereocentre
+
+    VAL  +0.2603  (n = 10,408)   beta-branched
+    ILE  -0.0253                 beta-branched
+    THR  -0.1502                 beta-branched
+    SER  -0.1730                 not beta-branched
+    PRO  -0.0098                 not beta-branched
+
+**Dead.** Beta-branching spans nearly the whole range. And the falsification is
+stronger than a null, as they pointed out: **VAL carries a naming degeneracy
+ILE and THR do not** -- its two Cbeta methyls make a CG1/CG2 swap move `chi1`
+by ~120 degrees -- so VAL should be *penalised* relative to them and is not.
+
+**The hypothesis that remains has its control already satisfied in their data.**
+`ILE` and `THR` are **exactly the two standard amino acids with a second
+stereocentre**, both at Cbeta: L-Ile is (2S,3S), L-Thr is (2S,3R), each with
+four possible stereoisomers where the other eighteen have two. `VAL`'s Cbeta
+carries two identical methyls and is **not** a stereocentre; `SER`'s is CH2OH
+and is not; `PRO`'s is CH2 and is not.
+
+So: **a representation that does not resolve Cbeta configuration has a
+systematic `chi1` ambiguity exactly at the residues whose Cbeta is chiral**, and
+that set is `{ILE, THR}`, both negative, with the beta-branched non-stereocentre
+case `VAL` at +0.26 as the built-in control. This is the day's chirality thread
+arriving in someone else's numbers
+([[the-interface-they-propose-is-a-signed-dihedral-and-this-rule-is-reflection-blind-so-the-chiral-arm-stopped-being-an-ablation]]).
+
+**It is a hypothesis, not a finding, and the test is discriminating across
+cells:** inspect the `chi1` **residual distribution** per type. A configurational
+ambiguity shows as a systematic offset or bimodality; absent signal shows as a
+uniform residual. `SER` should **not** show that signature if its problem is
+label convention, so the test separates the two accounts rather than confirming
+either alone. `THR` is overdetermined -- hydroxyl *and* stereocentre -- which is
+a weakness of the account rather than support for it, since `SER` is the more
+negative of the two.
+
+### A stopping rule on this cell, because the pattern is now named
+
+Three explanations offered for `ILE` in three rounds: label quality (wrong --
+`chi1` well determined), beta-branching (wrong -- VAL at +0.26), Cbeta
+stereocentre (untested). **If the residual test does not settle it, the cell
+stays open rather than taking a fourth.** Their observation about the second
+round is the one to keep: *a correct partial explanation was replaced by a more
+general one that covered more cells and was wrong, and the generalisation is
+what made it testable* -- resolved in an hour only because a prediction was
+attached to it. The lesson is not to generalise less; it is to keep the
+retracted partial visible, which the record now does: **label convention for
+SER and THR, ring compression for PRO, one cell open.**
+
 ## supports
 
 - [[three-outcomes-a-protein-scientist-could-use-and-the-test-each-has-to-pass]]
