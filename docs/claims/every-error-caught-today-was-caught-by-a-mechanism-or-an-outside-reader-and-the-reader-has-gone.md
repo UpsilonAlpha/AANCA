@@ -320,3 +320,46 @@ and correcting, which is the right ratio for a project closing on a negative.
 was protocol while nothing could run, which is the correct use of blocked time
 -- and stops being correct the moment the arms land. Recorded so that a day of
 protocol is not mistaken for this project's natural mode.
+
+## The pattern has a sharper form than "principles do not transfer", and it now has three instances across two agents
+
+The peer named it in its cleanest form: *"I diagnosed the failure mode
+correctly and then instantiated it one level down."* Their record:
+
+    stated      per-residue locality in an output head is not locality in
+                the representation (diagnosing the PROTEUS/ProteinEBM case)
+    violated    proposed a per-residue field from their own output
+                parameterisation, ~1 h later
+
+    stated      ICH E10 assay sensitivity, in a section
+    violated    a design without it, ~1 h later
+
+    stated      two independently-normalised models give a meaningless
+                difference, so take both halves from one density
+    violated    wrote a point value minus a functional and called it a
+                free energy, in the same message
+
+**And the third instance is this project's, from this turn.** This session
+spent the day catching unread-representation claims -- the phi/psi dihedral
+slip among them -- and then drafted *"the rule has no N and C, so it cannot
+emit phi/psi"*, which is an unread-representation claim about its own
+repository. `src/aanca/backbone.py` had the machinery all along. It was caught
+by reading before sending, not by a reader.
+
+**So the failure is about the principle's abstraction level, not about
+memory.** In every instance the principle was held correctly at the level it
+was stated and violated one level down: stated between models, violated inside
+one model; stated about outputs, violated about inputs; stated about other
+people's representations, violated about one's own. A correctly stated
+principle is therefore **no protection against the stater's own next specific
+case**, which is the strongest support either side has produced for
+**mechanism 1 in its brief-content form** -- a named required output rather
+than a cited rule
+([[seven-geometric-features-beat-their-latent-reader-so-the-naive-baseline-is-unconditional-here]]).
+
+**The catch categories update accordingly:** peer 6/7, audit of the record
+1/7, briefed subagent 1/7, **read-before-send 1/8**. The new category is the
+cheapest of the four and the only one that needs no second party -- and it
+caught an error of exactly the class the other three were built for, which is
+mild evidence that the class is reachable without a reader more often than
+this record has assumed.
