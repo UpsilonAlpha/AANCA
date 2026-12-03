@@ -3840,3 +3840,31 @@ checkpoints and the test of the chirality ceiling is still outstanding.
 
 No status line should assert a job state not read from the scheduler in the
 same turn.
+
+## 2026-12-03 -- the chirality readout is NOT one job, and what was submitted instead
+
+Claimed repeatedly today that helix fraction was "one readout away". **It is
+not.** `[energy]` sets `sample_count = 0` deliberately, both run dirs hold only
+`best.pt`, `config.toml`, `history.json`, `last.pt`, and `generation_metrics.py`
+needs `--generated samples.npy`. Only `train_conditioned.py` and
+`train_denoise.py` write samples, so **no shipped script dumps coordinates from
+an energy checkpoint**: P-SEA helix fraction needs a sampler-dump script
+written first, which is a build and not a readout.
+
+What the config DOES register for this arm is `scripts/prior_fixed_point.py`
+against the finished checkpoint, and `train_energy` is one of its `--trainer`
+choices. Submitted 2026-12-03, CPU `general` partition, no GPU, nothing to
+crowd (the queue held only `sys/dashboard`):
+
+    34180520  prior_fixed_point on runs/energy/best.pt         R on bun153
+    34180521  prior_fixed_point on runs/energy_chiral/best.pt  R on bun153
+
+Both at the registered numbers, which are the defaults: `--tolerance 0.1`,
+`--max-steps 500`, 16 samples. `--constraint=epyc5` from `.venv_bunya/arch.txt`,
+without which an epyc3 node kills the job in two seconds with SIGILL and an
+empty log.
+
+And an independent check on the ablation from the checkpoints alone:
+87,156 - 86,388 = **768 bytes**, which is 64 parameters plus two Adam moments
+at 4 bytes each. The one-key change added exactly the 64 chiral parameters and
+nothing else.
