@@ -5,7 +5,7 @@ evidence: ours
 sources: [jobs 34180520 and 34180521, scripts/prior_fixed_point.py, runs/energy, runs/energy_chiral]
 ---
 
-# Correcting the symmetry group to SO(3) destroys the rule's fixed point from the prior, and the training loss cannot see it
+# WITHDRAWN AS A BETWEEN-ARM CLAIM: the matched control shows the plain arm's own update-20000 checkpoint never leaves the prior either, so the attractor is a TRANSIENT OF TRAINING and the registered criterion scores a motionless rule as a pass
 
 The first measurement this project has produced in a day of reading. Both arms
 read at the registered numbers -- `--tolerance 0.1` A/step, `--max-steps 500`,
@@ -72,6 +72,72 @@ hand-aware energy
 ([[three-outcomes-a-protein-scientist-could-use-and-the-test-each-has-to-pass]]).
 The measured price is the attractor. A rule that prefers a hand and does not
 settle is not obviously better than one that settles and cannot.
+
+## THE MATCHED CONTROL OVERTURNS THE HEADLINE ABOVE
+
+Job **34182012**, `runs/energy/last.pt`, update **20000**, same registered
+numbers:
+
+      pdb     res  steps  conv   last_move      rg
+      6SHR     64     31  YES      0.0941   10.49
+      13CZ    128      2  YES      0.0351   13.90
+      3GD5    128      2  YES      0.0537   13.90
+      3V69    128      1  YES      0.0939   13.90
+      1JTV    128      1  YES      0.0744   13.90
+      13TJ    128     89  YES      0.0919   13.63
+      1CHH    107      1  YES      0.0817   12.99
+      3N71    128      3  YES      0.0995   13.90
+      ...     13 of 15 stop in 1-7 steps at rg 13.86-13.90
+
+**The Gaussian prior is at `2.2 N^0.38` = 13.90 A.** So the plain arm at update
+20000 **does not move**, and the script returns `BUCKET 1: YES -- a fixed point
+from the prior`.
+
+**Withdrawn: the between-arm claim.** The difference reported above tracks
+**checkpoint update** -- plain best at 6000, chiral best at 9500, both lasts at
+20000 -- and not the `chiral_edges` key. The confound this project named in the
+same breath as the headline is the one that killed it. The chiral `last.pt`
+(34182013) is still running and cannot rescue the claim either way, because the
+plain arm's own last already fails.
+
+## What survives is stronger, because it is a within-arm comparison
+
+    plain, update  6000   75-295 steps, rg 8.85-12.05   MOVED, then settled
+    plain, update 20000    1-7 steps,   rg 13.86-13.90  never left the prior
+
+**The rule's ability to leave the prior and settle is a TRANSIENT OF TRAINING**,
+present at update 6000 and gone by 20000, in the arm with no chiral feature at
+all. No between-arm comparison is needed and the chiral confound is removed
+entirely.
+
+**And the loss is flat across the collapse.** `total` ~0.68-0.76 at update
+20000, with `best.pt` selected by that same loss at update 6000. So the
+objective cannot see the generative property appear or disappear. That
+conclusion is unchanged from the withdrawn version and now rests on better
+evidence.
+
+## The registered criterion is broken, and this is the day's structural claim with an instance
+
+`BUCKET 1` is *"max per-step displacement < 0.1 A within 500 steps"*. **A rule
+that does not move passes it most easily of all.** The test returns YES for a
+motionless rule sitting in the Gaussian cloud, and it is **correct to do so by
+its own definition** -- the criterion simply does not measure what its name
+claims.
+
+This is an instance of the structural claim this record has been carrying all
+day: *a registered gate tests an output against a criterion, so it is blind by
+construction to an error that produces a correct output*
+([[every-error-caught-today-was-caught-by-a-mechanism-or-an-outside-reader-and-the-reader-has-gone]]).
+Pre-registration protected the threshold from being moved after the fact and
+protected nothing about whether the threshold measures the property. **Only
+reading the `rg` column caught it**, and `rg` was in the table for other
+reasons.
+
+**The repair, registered:** pair the tolerance with a **departure floor** -- the
+sample must leave the prior, by `rg` moving off `2.2 N^0.38` or by total
+displacement from the start exceeding a stated minimum -- so that *not moving*
+fails. That is the matched-magnitude positive control applied to this script,
+and `prior_fixed_point.py` should not report `BUCKET 1` again until it has one.
 
 ## supports
 

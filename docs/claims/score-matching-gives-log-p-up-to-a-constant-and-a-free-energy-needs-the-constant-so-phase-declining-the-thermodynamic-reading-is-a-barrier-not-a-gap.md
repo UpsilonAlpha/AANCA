@@ -290,6 +290,57 @@ pattern is now four for four on missing normalisation or missing temperature.
 **And buried surface area as this domain's `naive7` is right**, with the rule
 attached: computed **unconditionally**, pass or fail.
 
+### The affirmative cell needs its own control, because enthalpy-entropy compensation hands it a correlation for free
+
+Their addition is right: the strong tier **can confirm but cannot refute**,
+because the derivation was never available, so a null is expected under both
+hypotheses -- the ICH E10 asymmetry a fourth time. That forces the order of
+operations, with the clean NO living in the cheap weak tier, so `ΔG_conf`
+against `ΔG_bind` and `ΔBSA` runs first.
+
+**But the one affirmative cell is weaker than either of us said.** Across
+protein-ligand systems `ΔH` and `TΔS` are **strongly compensated**, and the
+literature's own point is the decisive one: **compensation leaves `ΔG` nearly
+unchanged, so correlation alone does not settle whether it reflects physics.**
+
+    real phenomenon    Olsson et al.: significant, widespread and strong
+                       compensation across many proteins' ITC data
+    and/or artefact    Fenley et al.: experimental error in measured
+                       enthalpies -- the van't Hoff route especially --
+                       generates SPURIOUS compensation, and so does
+                       SELECTION BIAS (Berkson's paradox)
+    or trivial         Khrapunov: mainly a consequence of the basic
+                       thermodynamic laws, with no evidence for an
+                       extra-thermodynamic effect
+
+So a correlation between the model's internal `Δ<E>/ΔS` partition and ITC's
+`ΔH/ΔS` is **close to guaranteed** whenever both are dominated by compensation
+plus a shared size dependence, and would be evidence of neither physics nor
+learning. **And an ITC corpus is curated toward measurable, tight binders**,
+which is exactly the selection structure Berkson's paradox names.
+
+**There is also a mechanism making a null uninformative that strengthens their
+point:** the two partitions are over **different degree-of-freedom sets.** The
+model's split is conformational only -- no solvent, no vibrational, no
+rigid-body -- while ITC's `ΔH` is dominated by solvation. Even a model that
+learned conformational physics perfectly need not align with it. So the null is
+expected for a second, independent reason.
+
+**The control, and it is already in the literature rather than ours to invent.**
+Olsson et al. separate compensation from other correlation by comparing
+`ΔΔH`, `TΔΔS` and `ΔΔG` across **ligand pairs within each protein**. That is
+structurally the same move as the **within-structure** permutation that made
+the probe's localisation reading valid
+([[the-first-number-on-the-premise-clears-a-within-structure-null-tenfold-which-is-the-only-evidence-today-pointing-toward-localisation]]):
+work within a protein, on differences, so the between-protein confounds cancel.
+
+**Registered form of the affirmative test:** the model's split must predict the
+**residual** variation in the experimental split at fixed `ΔG` and fixed `ΔBSA`,
+on within-protein ligand pairs -- which is **conditional probing**, the tool
+this project already adopted rather than invented
+([[seven-geometric-features-beat-their-latent-reader-so-the-naive-baseline-is-unconditional-here]]).
+Unconditioned, the affirmative cell is not an affirmative cell.
+
 ## supports
 
 - [[three-outcomes-a-protein-scientist-could-use-and-the-test-each-has-to-pass]]
