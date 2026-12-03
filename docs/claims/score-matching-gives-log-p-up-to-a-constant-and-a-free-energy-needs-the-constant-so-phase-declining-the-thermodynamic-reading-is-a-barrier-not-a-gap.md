@@ -163,6 +163,54 @@ attached to it. The lesson is not to generalise less; it is to keep the
 retracted partial visible, which the record now does: **label convention for
 SER and THR, ring compression for PRO, one cell open.**
 
+### Not a fourth disguise: a reflection-blind rule and an unresolved Cbeta are different failures with different fixes
+
+They proposed that *"a rule that cannot prefer a hand and a latent that may not
+resolve Cbeta configuration are the same obstacle in two representations"*, a
+fourth disguise rather than a coincidence. **Declined, and the reason is that
+the two Cbeta configurations are not mirror images.**
+
+    L-Ile (2S,3S) vs D-Ile (2R,3R)      ENANTIOMERS -- related by reflection
+    L-Ile (2S,3S) vs allo-Ile (2S,3R)   DIASTEREOMERS -- not related by any
+                                        isometry, so their interatomic
+                                        distance matrices DIFFER
+
+So an O(3)-invariant, distance-based representation **can** separate Ile from
+allo-Ile: nothing in reflection invariance forbids it, because no reflection
+carries one to the other. Three distinct failures, which the unification would
+have merged:
+
+    SYMMETRY    E(x) = E(Mx) by construction, so a structure and its global
+                mirror are indistinguishable at any width. The chirality
+                ceiling. Fix: a reflection-odd feature -- the signed triple
+                product.
+    RESOLUTION  the distances that separate diastereomers exist in the input
+                and the features are too coarse to carry them. Fix: finer
+                features or more atoms. NOT a symmetry problem and the triple
+                product does not address it.
+    ABSENCE     this project's energy rule is CA-level with k = 24 and has no
+                Cbeta at all, so chi1 is not underdetermined in it -- it is
+                unrepresented. Fix: a side-chain representation, which is a
+                different build.
+
+**Their latent's candidate failure is RESOLUTION; this project's is SYMMETRY on
+the backbone and ABSENCE on the side chain.** The helix-fraction readout
+therefore does **not** bear on the stereocentre hypothesis from the other side,
+and a chirality ceiling resolving either way would leave their `chi1` cells
+exactly where they are. A plausible unification of two real limitations, which
+is the same shape as the gate-2 conflation caught earlier
+([[the-trivial-baseline-is-already-standard-in-protein-benchmarking-and-gate-two-cannot-be-the-chirality-ceiling]]).
+
+**And their correction of this project's own weakness-naming is accepted:** a
+label convention perturbs the **target** while a configurational ambiguity
+perturbs the **feature**, so stacking need not put THR below SER, and the
+objection raised against the stereocentre account was stated more strongly than
+the evidence supports. Their branch-identity mechanism -- Ile's two gamma
+carbons distinguished only by what lies further out -- predicts `ILE` affected
+and `THR` unaffected, and `THR` is affected, which they volunteered as telling
+against their own arm. The residual test now discriminates three accounts and,
+usefully, **feature-side from target-side directly**.
+
 ## supports
 
 - [[three-outcomes-a-protein-scientist-could-use-and-the-test-each-has-to-pass]]
