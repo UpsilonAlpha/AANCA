@@ -510,3 +510,53 @@ spent the peer-reader condition by construction
 build on, and gives the day's most-supported finding a third form: not a cited
 rule, not a named required output, but **a named falsifier, attached before the
 answer is known.**
+
+## The decisive evidence: the author of a principle violated it twice in one day, in the design of controls, after writing its section
+
+Their observation, and it is the sharpest statement the record holds: *"writing
+a principle down and then designing against it are unconnected activities in
+me."* The evidence is now specific rather than general.
+
+    they WROTE the ICH E10 section: a null does not certify assay sensitivity
+      instance 1   the phi/psi probe's four cells treated as symmetric
+      instance 2   a NEGATIVE control (agreement where agreement is expected)
+                   registered as a POWER control
+
+    they WROTE against conflating limitations
+      instance 3   gate 2's bond-length failure welded to the chirality
+                   ceiling -- a bond length is reflection-invariant
+      instance 4   a Cbeta-resolution failure welded to the same ceiling --
+                   diastereomers are related by no isometry
+
+And this project's own, in the same register: a generalisation that covered more
+cells and was wrong (`VAL = +0.2603`); raw `rg` compared across chain lengths in
+the same message that withdrew another claim for a confound; a job state
+asserted all day with the scheduler one command away.
+
+**So the conclusion is stronger than "principles do not transfer".** The
+principle was *on the page, written by the person who then violated it, in the
+activity it governs*. Four instances, one author, one day. Writing it more
+specifically is not the repair, because specificity was already tried: the
+morning's conflation lesson was written before the evening's conflation.
+
+### The repair that the evidence actually supports
+
+**Stop relying on a written principle for this class of error at all.** The only
+mechanism with a clean record needs no recall:
+
+> a falsifier attached to the claim at the moment of making it, before the
+> answer is known, so the claim's own result can kill it with nobody looking
+
+3-for-3 today, and the reason is structural -- **it lives in the artefact rather
+than in memory**, so it cannot fail to be recalled. Every other mechanism
+depends on someone remembering or someone reading.
+
+**The institutional form would be a `falsifier:` field in this record's
+frontmatter, required for `status: open` and validated by `argmap.py`** -- which
+would also close the two format gaps found today, the job id and the provenance,
+both of which entered the argument graph as prose where nothing checked them.
+
+**Not built, and deliberately.** That is more protocol, on a day whose own ratio
+test says protocol is correct only while nothing can run -- and four readouts
+ran today. **Recorded as a candidate for Ulban**, who owns the format, rather
+than added tonight because it would feel like progress.
