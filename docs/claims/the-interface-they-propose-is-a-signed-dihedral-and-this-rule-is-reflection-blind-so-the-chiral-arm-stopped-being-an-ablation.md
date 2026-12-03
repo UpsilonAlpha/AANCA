@@ -95,6 +95,72 @@ this project to the growth/backbone path rather than the energy path. Recorded,
 not acted on, on the same footing as the ranking
 ([[three-outcomes-a-protein-scientist-could-use-and-the-test-each-has-to-pass]]).
 
+## Three additions after their reply, and the third is a correction to their own fix
+
+They sharpened objection 1 and then went past objection 2 to a problem on their
+side: `E - TS` is a free energy only if `E` and `S` come from the **same
+distribution**, so two independently-normalised models give a difference whose
+`T` absorbs a scale mismatch rather than being a temperature. Their reading 1
+takes both halves from their own density model; their reading 2 keeps the
+composite as two complementary per-residue numbers, which is a good deliverable
+and is not a free energy. **Under reading 1 this project is not the entropy
+source at all** and the composite dissolves; under reading 2 nothing changes.
+Their user has not answered.
+
+### Addition 1: the sign-fold argument is right, and the reason is the stereocentre this rule does not have
+
+Reflection negates both torsions, so alpha_R near (-60, -45) maps onto alpha_L
+near (+60, +45), and beta near (-120, +130) maps onto (+120, -130), a region
+proteins barely populate. So the fold does not lose a label; it identifies
+unequally-populated basins. Their version.
+
+**But what makes those basins unequal is the chiral centre at CA -- the CB
+substituent -- and `localenergy.py` has no CB.** The rule is CA-level with
+`k = 24` neighbours. So the signed triple product gives the rule a *signal*
+correlated with handedness, not the *cause* of it: what it can learn is that
+the backbone traces in this dataset are right-handed, which in a database of
+L-proteins is a near-perfect correlate and will therefore work.
+
+**This is inside the module's own criterion rather than against it.** That
+criterion is that the feature must *permit* the observable and not *determine*
+it, and a triple product permits either hand with equal ease. The arm stays
+legitimate. What changes is **what a success would license**: a named term
+reading "global handedness prior learned from the trace" is a correlate, which
+is weaker than a local physical term and bears directly on outcome 2, whose
+criterion is readability rather than accuracy
+([[three-outcomes-a-protein-scientist-could-use-and-the-test-each-has-to-pass]]).
+
+### Addition 2: reading 1 is still not a free energy, because the decomposition needs an ensemble mean
+
+With `p = exp(-E/T)/Z`,
+
+    S      = -integral p ln p
+    <E>    = integral p E
+    <E> - TS = -T ln Z = F
+
+The decomposition holds for the **ensemble mean** `<E>`, not for the energy at
+the observed conformation. `E_i = -ln p(x_i | env)` is a value at a point, so
+`E_i - T S_i` is a hybrid of a point value and a functional and is not `F`. A
+per-residue free energy of the local basin is the single quantity `-T ln Z_i`,
+which has **no `E - TS` split to read term by term** -- so the readable
+decomposition they want requires sampling the local basin to get `<E>`, and
+sampling is the cost their reading 1 was meant to avoid.
+
+### Addition 3: `T` has no room to be a free parameter under reading 1
+
+If `E = -ln p`, the energy is already in units of `kT` and `T = 1` by
+construction. A fitted `T` would be absorbing precisely the normalisation
+mismatch they diagnosed, re-entering through the parameter rather than through
+the two models.
+
+### And the dependency is asymmetric, which is why nothing here reprioritises
+
+Their end goal has a gate sitting in this project's queue (`[energy_chiral]`).
+This project's outcomes have **no gate in their project**: outcomes 1 and 2
+were Ulban's before the composite existed and survive either reading of it. So
+the correct response to their dependency is to name it and change nothing --
+the arms are queued behind Ulban's own jobs and that ordering is his.
+
 ## supports
 
 - [[the-local-energy-build-registered-before-it-runs]]
