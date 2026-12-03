@@ -3868,3 +3868,34 @@ And an independent check on the ablation from the checkpoints alone:
 87,156 - 86,388 = **768 bytes**, which is 64 parameters plus two Adam moments
 at 4 bytes each. The one-key change added exactly the 64 chiral parameters and
 nothing else.
+
+## 2026-12-03 -- all four fixed-point readouts, and what they establish
+
+Jobs 34180520/34180521 (`best.pt`) and 34182012/34182013 (`last.pt`), CPU,
+at the registered numbers. `rg0` is the prior scale `2.2 N^0.38`, which the
+trainer scales the start state to EXACTLY, so `rg/rg0 = 1.000` means the
+sample never left the Gaussian cloud.
+
+    readout         rg/rg0 min   median     max  move med  steps med
+    plain  @ 6000        0.772    0.828   0.875    0.0965       146
+    plain  @20000        0.980    1.000   1.000    0.0767         2
+    chiral @ 9500        0.646    0.762   0.998    3.0444       500
+    chiral @20000        0.585    0.636   0.708    1.8526       500
+
+**Neither arm has a usable attractor at the end of training, and they fail in
+opposite directions.** At matched update 20000 the plain arm does not move and
+sits at the prior while the chiral arm over-collapses to 0.636 of natural
+radius and never stops -- a vanishing displacement field against an over-driven
+one, at indistinguishable training loss (`total` ~0.68-0.76 for both).
+
+The only readout that both moves and settles is plain at update 6000, which is
+the checkpoint `best.pt` selected on a loss that provably cannot see the
+property.
+
+**And BUCKET 1 rates the frozen arm above the moving one at matched update,
+same data, same loss, one key apart.** A criterion of the form *quantity below
+threshold* is maximally satisfied by the quantity being zero, and zero is the
+dead case. `prior_fixed_point.py` now prints `rg0`, `rg/rg0` and a NOTE beside
+the verdict; the registered verdict is DELIBERATELY unchanged, because revising
+a criterion after seeing a result it mis-scored is outcome-fitting. A departure
+floor is a registration decision and is outstanding.

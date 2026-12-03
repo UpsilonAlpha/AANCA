@@ -187,6 +187,63 @@ outcome-fitting however well-motivated
 ([[every-error-caught-today-was-caught-by-a-mechanism-or-an-outside-reader-and-the-reader-has-gone]]).
 What the script now guarantees is that the next reader cannot miss it.
 
+## The matched control landed: at update 20000 the arms fail in OPPOSITE directions, and the between-arm claim is remade rather than restored
+
+Job **34182013**, `runs/energy_chiral/last.pt`, update 20000: **15 of 15 never
+settle**, every sample at the 500-step cap, `last_move` median **1.8526** A/step
+-- 19x outside tolerance -- and empty `.err`, exit 0. All four readouts,
+normalised:
+
+    readout         rg/rg0 min   median     max  move med  steps med
+    plain  @ 6000        0.772    0.828   0.875    0.0965       146
+    plain  @20000        0.980    1.000   1.000    0.0767         2
+    chiral @ 9500        0.646    0.762   0.998    3.0444       500
+    chiral @20000        0.585    0.636   0.708    1.8526       500
+
+**The prediction attached to this control is confirmed:** wandering, not frozen.
+
+### At MATCHED update count the two arms are broken in opposite directions
+
+    plain  @20000   does not move; sits AT the prior (rg/rg0 = 1.000), 2 steps
+    chiral @20000   over-collapses to 0.636 of natural radius and never stops
+
+So the original claim -- *"the chiral feature destroys the fixed point"* -- was
+wrong and the corrected claim is **not** its restoration. At 20000 the plain arm
+has no usable attractor either; it has a **vanishing** one. **What the chiral
+key does is prevent the freeze and substitute a collapse.** Both arms fail;
+they fail in opposite directions; and the confound that forced the withdrawal is
+gone, because the comparison is now at the same update.
+
+### The two trajectories, and they are mechanistically opposite
+
+    plain   6000 -> 20000   rg/rg0 0.828 -> 1.000, steps 146 -> 2
+                            the displacement field is VANISHING: the rule
+                            stops moving the coordinates at all
+    chiral  9500 -> 20000   rg/rg0 0.762 -> 0.636, move 3.04 -> 1.85
+                            progressively MORE collapsed and still moving:
+                            an over-driven field heading for a collapsed
+                            state it has not reached in 500 steps
+
+**At indistinguishable training loss** (`total` ~0.68-0.76 for both). One
+objective, one key apart, two opposite pathologies, neither visible in the
+curve. That is the strongest form of the finding this readout produced.
+
+### And the gate's anti-correlation now holds UNCONFOUNDED
+
+    plain  @20000   generates nothing, frozen at the prior   BUCKET 1: YES
+    chiral @20000   at least leaves the prior, collapses     BUCKET 1: NO
+
+Same update, same data, same loss, one key apart -- and the registered verdict
+**prefers the arm that does nothing.** The earlier statement of this rested on
+checkpoints at different updates; this one does not
+([[every-error-caught-today-was-caught-by-a-mechanism-or-an-outside-reader-and-the-reader-has-gone]]).
+A criterion of the form *quantity below threshold* is maximally satisfied by the
+quantity being zero, and zero is the dead case.
+
+**The departure floor is still not applied**, for the reason recorded above: it
+is a registration decision and revising a criterion after seeing a result it
+mis-scored is outcome-fitting. The column prints beside the untouched verdict.
+
 ## supports
 
 - [[the-local-energy-build-registered-before-it-runs]]
