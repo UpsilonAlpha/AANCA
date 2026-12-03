@@ -3817,3 +3817,26 @@ Environment: `.venv_bunya`, torch **2.10.0+rocm7.0** over `python/3.12.3-gcccore
 Diagnostics written for the browser bridge: `/scratch/user/uquadhik/.cc_aanca/`.
 Job logs: `/scratch/user/uquadhik/AANCA/logs/<name>-<jobid>.{out,err}`.
 
+
+## 2026-12-03 -- the two energy arms, recorded here because the ids belonged here
+
+Registered consequence of an id that lived only in claim prose and was never
+checked against the scheduler. Read from `sacct` on 2026-12-03:
+
+    34036556  [energy]         aanca-gpu  COMPLETED  01:58:50  exit 0:0
+                                 finished 2026-12-01T18:13:00+10:00
+    34036574  [energy_chiral]  aanca-gpu  COMPLETED  02:04:32  exit 0:0
+                                 finished 2026-12-01T18:34:03+10:00
+
+Logs are `logs/aanca-gpu-<jobid>.{out,err}` -- NOT `aanca-energy-<jobid>`.
+Both reached update 20000 with final `total` ~0.68-0.76 and are
+indistinguishable on training loss; `start 1.972`, `sigma 1.153` and 984
+no-gradient (`no_crop`) updates are identical across the pair, so the one-key
+ablation is clean on seed and data order. `fit_ctx nan` appears in both.
+
+**The chirality readout has NOT been run.** It was registered on helix
+fraction via P-SEA on rollout and appears in neither log, so the pair yields
+checkpoints and the test of the chirality ceiling is still outstanding.
+
+No status line should assert a job state not read from the scheduler in the
+same turn.

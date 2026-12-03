@@ -404,3 +404,47 @@ record format otherwise built to make claims checkable.
 **Consequence, registered:** no status line should assert a job state that has
 not been read from the scheduler in that same turn, and the arms' ids belong in
 HANDOFF.md or nowhere.
+
+### Resolved by reading the scheduler: both arms finished on 1 December, and the status line was two days stale
+
+Driven through the documented bridge after re-reading
+`../binder-physics/docs/BUNYA_BROWSER_SHELL.md`, which names both failures hit
+above: **confirm the palette opened before typing into it**, and **`key:
+"Return"` can stop being delivered while `type` keeps working -- send
+`Enter`**. With `Enter` the terminal took every command first try.
+
+    squeue -u uquadhik    ONE job: 34175360 sys/dashboard, R, on bun150.
+                          No arms. No ringopen_i, ringopen_h or tz12 either.
+    sacct 34036556        aanca-gpu  COMPLETED  01:58:50  exit 0:0
+    sacct 34036574        aanca-gpu  COMPLETED  02:04:32  exit 0:0
+    finished              2026-12-01T18:13:00 and 18:34:03 (+10:00)
+    the log name          aanca-gpu-<jobid>.out, NOT aanca-energy-<jobid>.out
+
+**So the arms were never queued behind anything today. They completed two days
+ago** and the 404 that seemed to confirm "pending" was a **wrong filename of
+this project's own invention**. A guessed path returning 404 was read as
+evidence about the world; it was evidence about the guess. The scheduler was
+reachable the whole time and was never asked.
+
+**The ablation is clean where it can be checked.** `args: configs/energy.toml
+--section energy` against `--section energy_chiral`, one key apart as
+registered; `start 1.972`, `sigma 1.153` and **984 no-gradient updates, all
+`no_crop`**, identical in both, so data order and seed match.
+
+**The decisive number is not in these logs.** Final `total` is ~0.68-0.76 in
+both arms at update 20000 and the two are indistinguishable there -- but the
+chirality test was registered on **helix fraction** via P-SEA on rollout, which
+appears nowhere in either file
+([[the-trivial-baseline-is-already-standard-in-protein-benchmarking-and-gate-two-cannot-be-the-chirality-ceiling]]).
+So the arms produced checkpoints and the readout that reads them has not been
+run. **That is the next measurement, and it is now runnable rather than
+blocked.**
+
+**And `fit_ctx nan` is present in both arms**, which is the outstanding bare
+NaN on the record, not a new fault.
+
+**What this costs the day's account.** The ratio was reported all day as
+"nothing can run, so protocol is the correct use of blocked time". Nothing was
+blocked. The arms had landed before the day began, and six rounds of argument
+were produced over a measurement that was already sitting on disk. The ratio
+test was satisfied against a false premise, which is worse than failing it.
