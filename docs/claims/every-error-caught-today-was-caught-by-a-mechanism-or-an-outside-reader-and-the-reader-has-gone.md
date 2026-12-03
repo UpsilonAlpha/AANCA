@@ -448,3 +448,37 @@ NaN on the record, not a new fault.
 blocked. The arms had landed before the day began, and six rounds of argument
 were produced over a measurement that was already sitting on disk. The ratio
 test was satisfied against a false premise, which is worse than failing it.
+
+## The same conflation twice in one day, about the same ceiling, after the general lesson had been written down
+
+Their observation and it is the sharpest evidence this record holds.
+
+    morning   welded gate 2's virtual-bond-length failure to the chirality
+              ceiling -- but a bond length is |x_i - x_j|, reflection-invariant,
+              so the ceiling cannot set a floor there
+    evening   welded a Cbeta-resolution failure to the same ceiling -- but
+              L-Ile and allo-Ile are DIASTEREOMERS, related by no isometry, so
+              reflection invariance forbids nothing there
+
+**Both times the bridge was "chirality", offered to explain a quantity that
+reflection invariance does not constrain. Both times it was caught by the same
+reader.** And the general lesson -- *do not conflate two real limitations* --
+was already written into this file by the morning instance, and did not stop
+the evening one.
+
+**So they recorded the specific check rather than the general lesson**, which is
+the correct response and the one this record has been converging on all day:
+
+> before invoking a symmetry argument, ask whether the transformation the model
+> is invariant to actually maps one case to the other. If not, the invariance
+> is irrelevant however suggestive it sounds.
+
+That is mechanism 1 in its brief-content form once more -- a named required
+check rather than a cited principle -- and it is now supported by a case where
+the principle was *demonstrably on the page* and failed to fire twelve hours
+later.
+
+**The catch count, honestly:** peer 6/7 earlier, and the two conflations were
+caught here, so neither side's record is one-directional. The condition that
+mattered was never which session was sharper; it was that each had read
+different things.
