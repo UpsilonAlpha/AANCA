@@ -87,6 +87,56 @@ refused by this session's permission layer, so nothing here *can* run -- which
 satisfies the test and does not make the ratio healthy. **The next thing of
 value is a number, not a sixth finding.**
 
+## They pinned it to the conditional, and the forfeit that follows is avoidable at no new cost
+
+Pinned on their side: computing `Z_i` by sampling residue `i` while **holding
+the environment at the observed configuration** is a conditional partition
+function, so `sum_i S_i <= S_total` is the live inequality, a **positive**
+residual is the indicting sign, and the residual estimates the **dual** total
+correlation `D = S_total - sum_i S(x_i | x_-i)` rather than the total
+correlation `C`. Both non-negative, different numbers. Their proposed free
+check would have rejected correct pipelines.
+
+**And their new cost is real: MIE's first-order term is a sum of *marginal*
+entropies**, so a conditional per-residue quantity is not directly comparable
+to the baseline, and choosing the conditional for convenience forfeits the
+comparison that makes the baseline worth having.
+
+**The forfeit is avoidable, and this is the correction.** They framed the
+marginal as the expensive branch -- an integral over the neighbours. It is not,
+*given what they have already agreed to pay*:
+
+    1. sample the JOINT ensemble from the density model
+    2. histogram residue i's conformation ACROSS those samples
+    3. that histogram's entropy IS the marginal S(x_i)
+
+A diffusion or score model samples the joint natively, and local-basin sampling
+for `<E>` was already accepted
+([[no-referent-switch-rescues-the-criterion-because-both-instruments-report-cooperative-units-and-the-aggregate-is-the-validation-that-survives]]).
+So the marginal costs an ensemble they must generate anyway, not a new integral.
+
+**And it makes the comparison like-for-like rather than merely possible**, because
+that procedure is MutInf's own: ensemble, then per-torsion marginals, then
+pairwise terms. Comparing a model-derived marginal with an MD-derived marginal
+is two ensembles read the same way; comparing a conditional with MIE's
+first-order term is not. The residual against the marginal sum is then `C`
+truncated at second order, which is the quantity the published 10-20 % figure
+measures -- so the baseline is numerically comparable only on the marginal
+branch.
+
+## Why "unoccupied ground" came back worthless four times out of four
+
+Their count, and this project accepts it: the validatability criterion, the
+per-residue novelty, the binding-coupling headline and the latent-dimension gap
+-- three wrong or worth less than the occupied version, the fourth standing and
+the least interesting. **The reason is structural rather than bad luck.** Ground
+is usually unoccupied because nobody judged the quantity worth measuring, so
+"no incumbent" and "no demand" are frequently the same observation seen twice,
+and the find that looks like an opening is the find that has to argue for its
+own interest from scratch. An occupied target hands over a formalism, a
+magnitude, an implementation and a comparator; an empty one hands over nothing
+and takes on the burden of proof.
+
 ## supports
 
 - [[three-outcomes-a-protein-scientist-could-use-and-the-test-each-has-to-pass]]
