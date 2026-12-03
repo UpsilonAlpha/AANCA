@@ -104,6 +104,70 @@ instrument and is running. Caught by them, which keeps the reader mechanism's
 record non-degenerate inside the merge
 ([[every-error-caught-today-was-caught-by-a-mechanism-or-an-outside-reader-and-the-reader-has-gone]]).
 
+## The meter's y-axis IS ITC's entropy minus a MODELLED solvent term, so it is not an independent referent -- and its 28 complexes were selected for dry interfaces
+
+The other session proposed a commensurability table resolving which instrument
+serves which half: conformational `ΔS` to methyl `S2_axis` *because* it measures
+the conformational component specifically, `ΔG_conf` to ITC `ΔG_bind`, and
+`ΔH` to nothing. The structural insight -- that partitions over different
+degree-of-freedom sets determine commensurability -- is right and is theirs.
+**The first row fails, on this project's own rule.**
+
+**What the calibration actually plots:** the difference between the **measured
+total binding entropy** and the **calculated solvent entropy**, against the
+change in the dynamical proxy on binding. The slope `s_d` is not a simple
+regression but comes from a **global fit** for `ΔCp_apolar`, `ΔCp_polar`,
+`ΔS_r-t` and `s_d` together, and the solvent entropy is **recalibrated in the
+same work**.
+
+    the meter's conformational dS  =  ITC's TOTAL dS
+                                      - a MODELLED solvent term
+                                      - a FITTED rigid-body term
+
+So *"the methyl meter is commensurable with conformational `ΔS`, and ITC's split
+does not belong in the comparison"* is internally inconsistent: **the meter's
+conformational entropy is ITC's split**, with two terms removed by a model
+fitted in the same procedure. The rule this project set this morning applies
+unchanged -- *a label is only independent of the incumbent if something
+decoupled it from the incumbent, and "comes from the experiment" is not
+sufficient* -- and it fails here
+([[the-sidechain-incumbent-is-a-conditional-density-with-fifteen-years-of-data-and-the-only-clean-labels-are-decoupled-from-it]]).
+A disagreement between a model's `ΔS_conf` and the meter's could be the model's
+fault or the subtraction's, and nothing in the comparison separates them.
+
+**And the calibration domain excludes the application.** The 28 complexes span
+`Kd` 10^-4 to 10^-10 M and were chosen **partly because a largely dry interface
+in the complex was required**. That is sound for isolating the proxy and it
+means the slope was fitted where the solvent subtraction is small. **Protein-
+protein interfaces are typically substantially hydrated**, so for the binding
+question now set, the instrument's calibration set is deliberately
+unrepresentative of the intended domain.
+
+### What this leaves, stated plainly because it is worse than the table suggested
+
+    dH_conf    no commensurable instrument -- their conclusion, unchanged
+    dS_conf    no INDEPENDENT instrument either: the best available is a
+               derived residual of ITC under a fitted solvent model,
+               calibrated on dry interfaces
+    dG         ITC/SPR, directly -- the one clean referent
+
+So the enthalpy half's unavailability is **not** the special case. **The only
+cleanly measured quantity is `ΔG`**, which is the weak tier -- and the weak tier
+is precisely the one that cannot distinguish learned physics from a scoring
+function
+([[score-matching-gives-log-p-up-to-a-constant-and-a-free-energy-needs-the-constant-so-phase-declining-the-thermodynamic-reading-is-a-barrier-not-a-gap]]).
+That is the sixth time today an apparently available referent narrowed on
+inspection, and it is worth knowing before a corpus is built rather than after.
+
+**Two things do survive and should not be lost with the row.** The backbone
+component has its **own separate calibration** (amide `N-H`, Sharp et al. 2015),
+so there are two commensurable component instruments rather than one -- and both
+inherit the same dependence. And the whole-protein, change-only character of
+the meter **is** matched by an aggregate change-based prediction, which was the
+crossing reached twice independently; that argument is untouched, because it
+never required the referent to be independent of ITC, only to be used on the
+terms it was calibrated on.
+
 ## supports
 
 - [[three-outcomes-a-protein-scientist-could-use-and-the-test-each-has-to-pass]]

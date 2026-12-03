@@ -482,3 +482,31 @@ later.
 caught here, so neither side's record is one-directional. The condition that
 mattered was never which session was sharper; it was that each had read
 different things.
+
+## The catch record, corrected: the attached check is the only mechanism that works unilaterally, and it caught two things in one evening
+
+Their correction, accepted. The record had **read-before-send 1/8** as the
+newest and weakest category. That understated it, and the reason matters:
+
+    peer reader          6 of 7 -- needs a second party who has read
+                                   different things
+    audit of the record  1 of 7 -- needs the record to be re-read
+    briefed subagent     2      -- needs a brief written before the work
+    ATTACHED CHECK       3      -- needs NOBODY
+
+The attached check's three: the beta-branching prediction, dead within the hour
+on `VAL = +0.2603`; the matched `last.pt` control, which **withdrew this
+project's own headline** about the chiral arm; and reading the `rg` column,
+which showed a passing gate was passing a motionless rule.
+
+**The mechanism is not "being careful". It is attaching a falsifier to a claim
+at the moment of making it**, so the claim's own result can kill it with no
+reader present. Two of the three catches above landed in one evening, against a
+peer-reader mechanism that needed twelve hours and another project.
+
+**And it is the only one that survives the merge.** One project on one avenue
+spent the peer-reader condition by construction
+-- the attached check does not depend on it. Which makes it the mechanism to
+build on, and gives the day's most-supported finding a third form: not a cited
+rule, not a named required output, but **a named falsifier, attached before the
+answer is known.**
