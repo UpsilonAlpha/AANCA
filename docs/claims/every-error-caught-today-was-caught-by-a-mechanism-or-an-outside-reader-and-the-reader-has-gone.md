@@ -363,3 +363,44 @@ cheapest of the four and the only one that needs no second party -- and it
 caught an error of exactly the class the other three were built for, which is
 mild evidence that the class is reachable without a reader more often than
 this record has assumed.
+
+## The status line this project repeated all day was never checked against the scheduler, and it is not in the single source of truth
+
+Attempting the one measurement available -- whether the energy arms had started
+-- produced no number and one finding about this project's own record.
+
+    live session       bun150:22378, MOVED from the bun151:2473 of the notes
+                       (which is why the node is read live and never from notes)
+    arm logs           /scratch/user/uquadhik/AANCA/logs/aanca-energy-34036556.out
+                       and -34036574.out both 404
+    HANDOFF.md         ZERO occurrences of 34036556, 34036574 or energy_chiral,
+                       in the Bunya copy AND the local one
+    where the ids live `docs/claims/` prose only
+    the queue          NOT VERIFIED
+
+**A 404 on the log is consistent with queued-and-not-started and with
+never-submitted, and those are not the same thing.** The queue could not be
+read: the command-palette route produced no output file, and confirming it
+would have meant pressing more keys into a hidden pane whose focus could not be
+established, which collides with the standing rule never to type into a
+terminal this session did not create. Stopped rather than continued.
+
+**So the error is this project's, and it is the day's pattern one level down
+again.** Every status line today reported *"both energy arms PENDING as
+34036556 and 34036574"* on the authority of a sentence in a claim file. The
+assertion was never checked against `squeue` and never written into HANDOFF.md,
+which this project's own rule designates as the single source of truth. A day
+spent auditing other people's unverified clearance claims was a day carrying an
+unverified claim in every status line -- stated about others' evidence,
+violated about the project's own operational state.
+
+**It is also a gap in the record format rather than only a slip.** Claim files
+carry `status:` and `evidence:` fields for propositions and have no field for a
+job id, so an operational fact entered the argument graph as prose, where
+nothing validates it: `argmap.py` checks that notes have evidence, not that a
+job exists. Recorded as the first instance of an **unvalidatable field** in a
+record format otherwise built to make claims checkable.
+
+**Consequence, registered:** no status line should assert a job state that has
+not been read from the scheduler in that same turn, and the arms' ids belong in
+HANDOFF.md or nowhere.
