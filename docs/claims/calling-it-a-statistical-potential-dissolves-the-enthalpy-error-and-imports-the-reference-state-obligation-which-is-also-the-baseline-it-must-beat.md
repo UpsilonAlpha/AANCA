@@ -133,6 +133,59 @@ those two is a **non-crystallographic** holdout -- NMR ensembles or cryo-EM --
 which is the only split that makes "artefact of the PDB" and "physics" come
 apart.
 
+### A sequence-identity split is the wrong clustering for a geometric potential, and three arms before one number is the ratio problem
+
+Their refinement is right: the four candidate axes are not interchangeable,
+because **resolution, era and method each confound convention with
+composition** -- high resolution selects small soluble proteins, later eras
+added membrane proteins and large complexes, cryo-EM selects large ones. So
+those arms need **composition matching** or a disagreement is composition
+rather than convention. Two failure modes, two splits, and neither split sees
+the other's defect.
+
+**But the axis they call clean is not clean for this object.** Homology
+clustering in standard practice means **sequence identity**, and this potential
+never sees sequence -- it sees coordinates, or latents of coordinates. Two
+proteins at 20 % identity can be the same TIM barrel or the same Rossmann fold,
+with **nearly identical geometry statistics.** The defect in question is
+*memorising a fold's geometry*, and a sequence-clustered split leaves the same
+folds on both sides.
+
+    sequence-identity split   controls for memorising SEQUENCE -- irrelevant
+                              to a potential that never sees it
+    topology-level split      CATH or SCOP fold/topology: controls for
+                              memorising FOLD GEOMETRY, the actual defect
+
+**Fifth instance today of the easy version of a control failing to control:** a
+random split does not differ, and a sequence split differs in the wrong
+coordinate.
+
+### And the restraint, which this record requires of itself
+
+The test has grown from *"refit on two halves"* to three arms, all before a
+single number exists. **That is the protocol-to-measurement ratio problem**
+this record warns about
+([[every-error-caught-today-was-caught-by-a-mechanism-or-an-outside-reader-and-the-reader-has-gone]]),
+and the ordering is the same logic they applied to the weak tier:
+
+    arm 1   topology-clustered refit        CAN KILL IT. Cheapest. Needs only
+                                            a CATH/SCOP split of what is
+                                            already encoded.
+    arm 2   composition-matched convention  only if arm 1 passes
+    arm 3   non-crystallographic holdout    only if arm 2 passes; the one
+                                            that separates physics from a
+                                            universal PDB artefact
+
+**Arm 1 alone stops the build.** Arms 2 and 3 refine an affirmative, and an
+affirmative that does not exist needs no refinement -- arm 2's composition
+matching is real work and is worth designing at the point arm 1 passes, not
+before.
+
+**The day's shape, with the qualification the ratio point forces.** Asking
+*what would a null look like* improved four designs and caught three criteria
+that could not measure their own property. It also produced no numbers. It is
+the tool for the hour before a run, not a substitute for the run.
+
 ## supports
 
 - [[three-outcomes-a-protein-scientist-could-use-and-the-test-each-has-to-pass]]
