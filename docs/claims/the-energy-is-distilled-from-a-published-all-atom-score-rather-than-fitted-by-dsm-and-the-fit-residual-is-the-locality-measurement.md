@@ -148,6 +148,10 @@ finding and neither requires the build to succeed.
 
 ## Two conditions, neither checked yet
 
+*[Stale within the hour: both were checked on 17 Dec and both clear. See the
+section below. Kept as written because the licence finding reversed an
+assumption made here.]*
+
 **Weights.** Every route needs BioEmu2's network in hand. BioEmu-1 is on PyPI;
 v2's release state is unverified, and if the weights are not out, this plan has
 no teacher and the DSM build stands unchanged.
@@ -156,6 +160,42 @@ no teacher and the DSM build stands unchanged.
 all-rights-reserved and nothing built on it may be published without writing to
 the authors first -- which binds at publication, not at computation. BioEmu's
 licence has not been read.
+
+## BOTH CONDITIONS CLEAR, 17 Dec -- and the licence is better than the incumbent's
+
+Checked at the primary sources the same day they were registered.
+
+**Weights are released.** `microsoft/bioemu2` on GitHub and Hugging Face, one
+commit, "Prepare BioEmu2 preview release", **2.05 GB** in a `checkpoints`
+directory; the CLI names the checkpoint `bioemu2-preview` and the Python API
+exposes `load_model()` plus, per `docs/functional-api.md`, "lower-level
+workflows for explicit control of embeddings and samplers" -- which is the
+access a distillation needs, since it has to reach `s_theta` rather than the
+sampler wrapped around it. So the first refuter listed below did **not** fire.
+
+**The licence is MIT**, stated in the repo's own README and on the Hugging Face
+card. **This is a material improvement over the incumbent and it was not
+anticipated when this node was written.** ProteinEBM's unlicensed GitHub blocks
+publication of anything built on it until the authors are written to; BioEmu2
+under MIT removes that constraint entirely. Distilling from BioEmu2 is
+therefore cleaner to publish than distilling from, or re-implementing,
+ProteinEBM -- which is a reason for this route beyond the technical ones above.
+
+**Two operational constraints come with it, neither fatal.**
+
+  * **Linux and an NVIDIA GPU only**, macOS and Windows unsupported, so every
+    pass runs on Bunya and none locally. Compute capability 7.5+ for the `cuda`
+    extra (T4, A100, RTX A6000, L40S, H100, B200); 7.0 (V100) needs the
+    `cuda12` extra against the CUDA 12.6 wheel index. Tested by the authors on
+    V100, T4, A100, RTX A6000 and B200.
+  * **Context-parallel sampling requires at least four GPUs**, which the
+    standing two-GPU cap rules out. So the teacher runs single-GPU or
+    two-GPU and system size is bounded by one device's memory -- fine for an
+    antibody Fv, and the reason not to scope this at whole complexes.
+
+**`bioemu2-preview` is a preview checkpoint**, so it may be superseded; pin the
+revision when anything is run against it, or the residual measurement will not
+be reproducible.
 
 ## What would refute this claim
 
