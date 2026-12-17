@@ -197,6 +197,94 @@ ProteinEBM -- which is a reason for this route beyond the technical ones above.
 revision when anything is run against it, or the residual measurement will not
 be reproducible.
 
+## INSTALLED 17 Dec, the score is reachable, and the object to fit is NOT the field called `score`
+
+Installed on Bunya at `/scratch/user/uquadhik/bioemu2/` (repo, venv
+`.venv_be2` on `python/3.12.3-gcccore-13.3.0`, weights under `hf_cache`).
+`pip install ".[cuda]"` returned RC=0; `bioemu2-0.1.0rc0`, `torch-2.13.0`,
+`cuequivariance-ops-cu13-0.11.1`. Checkpoint `checkpoint.ckpt` is
+2,047,661,181 bytes at commit `dd4b0c1b69984b68edcb6200a544213be4d75242`, and
+`SUPPORTED_CHECKPOINTS` accepts that one name only. `import bioemu2` works on a
+CPU node, with four non-fatal messages from cuEquivariance falling back to
+hard-coded RTX A6000 figures.
+
+**The access the plan needed exists, one rung below the documented API.**
+`docs/functional-api.md` bottoms out at `sample_with_embeddings`, which is a
+whole reverse diffusion. The single network evaluation is
+`InferenceModel.denoise(context, trunk_embeddings, coords, sigmas)` in
+`src/bioemu2/model.py`, implemented by `BioMoaCModel.denoise` in
+`src/bioemu2/biomoa/models/score_model.py`, with conditioning built once by
+`compute_static_context`. Neither `InferenceModel`, `DenoiseOutput`,
+`BioMoaCModel` nor `EDMSchedule` is in `__init__.__all__`, so this is stable in
+shape but unadvertised: **pin the commit.**
+
+**The one that would have broken the fit silently.** `DenoiseOutput.score` is
+**not** the Stein score -- it is the raw unitless network output `r_update`,
+taken before `c_out` scaling. The quantity to distil is Karras',
+
+    s(x, sigma) = (denoised_coords - coords) / sigma**2
+
+and since `denoised = c_skip*x + c_out*r_update`, fitting `r_update` instead
+drops **two** things: the `c_out/sigma**2` scale, and an additive
+`(c_skip - 1)*x / sigma**2` term that is linear in the coordinates, i.e. a
+`sigma`-dependent harmonic restraint toward the origin. A student fitted to the
+wrong field would train cleanly and be wrong in a way no loss curve shows.
+
+**The noise regime is quantified now, and it makes the `sigma` control
+load-bearing rather than precautionary.** `EDMSchedule` carries
+`sigma_data = 16.0` A, `sigma_min = 0.0004`, `sigma_max = 160.0`, with
+`edm_sample_schedule()` multiplying dimensionless sigmas by `sigma_data`, so
+schedule sigmas are in angstroms. Side-chain rotamer detail lives at roughly
+0.5 to 2 A, which is `sigma/sigma_data` of 0.03 to 0.12 -- deep in the
+low-noise regime where score models are least accurate, and the regime the
+registered populations-versus-`sigma` control exists to probe.
+
+**THE FRAME PROBLEM IS HERE TOO, AND THIS IS ITS THIRD INSTANCE.**
+`edm_sampler` in `src/bioemu2/denoising/edm.py` calls `augment_coordinates` --
+a random rotation and translation -- at **every** step, then
+`weighted_rigid_align`s noisy onto denoised before the Heun update. So the
+network is not evaluated in a fixed frame, exactly as ProteinEBM centres and
+randomly rotates and averages the energy over 16 augmentations, and exactly as
+this project measured RFD4's latent moving 4.7197 under rigid rotation against
+a dynamic range of 4.4134.
+
+Two consequences, and the first is in this build's favour:
+
+  * **The student fixes the teacher's defect rather than inheriting it.**
+    `localenergy.py` builds `E` from squared interatomic distances, so it is
+    invariant by construction. Distillation therefore *projects out* the
+    teacher's pose dependence, which is a second thing the fit does for free
+    alongside projecting out the non-conservative component.
+  * **Registered control, and without it the headline measurement is
+    unreadable.** Evaluate the teacher's score on the *same* structure under
+    several random poses and take that spread as the **noise floor for the fit
+    residual**. Pose noise and genuine non-locality both appear as residual; if
+    the floor is not measured first, the teacher's frame dependence will be
+    read as evidence that its score is non-local, which is the conclusion this
+    node is designed to test. Measure the floor before the residual.
+
+Also: `denoise` is called inside `torch.no_grad()` in `edm_sampler`, so the
+wrapper has to be dropped to get gradients, and `edm_sampler` raises
+`NotImplementedError` for `B > 1` while `denoise` itself documents batch
+support.
+
+**And the composition path back into their sampler already exists.**
+`Potential` *is* publicly exported (`src/bioemu2/denoising/steering/potentials.py`),
+`GuidedFKSampler` takes gradient steps on the denoised coordinates, and
+`FKCSampler` with `weight_update="guidance"` differentiates a potential
+**through the denoiser** -- `docs/steering.md` states it "requires a
+differentiable potential and denoiser". So a distilled `E_phi` can be put back
+in as a steering potential without writing the plumbing, and the backward pass
+through the denoiser is implemented.
+
+**Two operational facts to size anything by.** The AMD `gpu_rocm` nodes
+(mi210, mi300x, mi355x) **cannot run BioEmu2 at all** -- the `cuda` extra is
+CUDA-13 cuEquivariance and `pyproject.toml` ships no ROCm extra -- so this work
+goes to `gpu_cuda`, `gpu_sxm` or `ext_intersect`, which are far scarcer than
+the ROCm nodes most of this project's GPU work has used. And scratch stands at
+**277 of 300 GB** after the install, leaving 23 GB: enough to run, not enough
+for a careless second toolchain plus sampling output.
+
 ## What would refute this claim
 
   * The student matches the teacher's score to within the teacher's own noise
