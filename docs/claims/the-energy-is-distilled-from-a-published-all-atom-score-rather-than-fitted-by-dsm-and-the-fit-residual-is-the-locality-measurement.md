@@ -358,6 +358,78 @@ wrong, and preorganisation is entirely a minor-population claim, so the
 substitution was proposed and has not been answered. The refuter below is
 written as chi1 recovery until it is.
 
+## The ProteinEBM readout does not gate this node, 18 Dec
+
+Ulban: *"proteinebm doesn't model sidechains so why is that useful?"* It is
+not, for this node, and the `## Requires` edge was carried over from the plan
+in which ProteinEBM was the teacher. Four reasons, and the first is his:
+
+1. **ProteinEBM is backbone-only in implementation** -- `data_dimension = 3`,
+   `diffuse_sidechain: False`, C-alpha only. The readout's own node describes
+   what it measures as *"denoising difficulty, how hard this residue is to
+   place"*, i.e. backbone conformational tolerance, and aims it at the old
+   outcome 1. Nothing in it can see a chi1. This is the **second** time a
+   backbone-only instrument has been pointed at a side-chain deliverable in
+   this project; the first was corrected on 13 Nov in
+   [[proteinebm-should-be-reused-here]], and the correction did not stick.
+2. **It tests a premise this build does not rest on.** The readout probes
+   whether decomposing a *globally trained* energy yields meaningful parts.
+   `localenergy.py` does not decompose after training -- it imposes bounded
+   support **before**, and the test suite asserts bit-equality of `e_i` after a
+   50 A kick outside `N(i)`. The failure mode the readout exists to find is
+   architecturally unavailable here, so a negative from it would not transfer.
+3. **Gate 2 measures the locality question directly and better.** The fit
+   residual is a measurement of whether a local student can match a global
+   teacher. The readout is a correlation between a decomposed term and a
+   tolerance label. The first dominates the second as an instrument.
+4. **It is publication-blocked and this route is not.** ProteinEBM's GitHub
+   carries no licence; BioEmu2 is MIT. Putting an unlicensed dependency in
+   front of an MIT one reintroduces the exact constraint the teacher change
+   removed.
+
+**The edge is cut, and the node is not.** This claim now requires nothing, so
+it carries no `## Requires` section. The readout node keeps its own place on
+the map under its own supports edge and is not retracted or voided.
+
+**What survives.** The readout is still a cheap result *on its own terms* --
+`per_residue_energy` is computed on every forward pass and consumed by none of
+eight shipped scripts, and the strand-swap failures in v2's Figs S2 and S3 are
+author-diagnosed local failures of a global energy to test it against. That is
+a separate small result about backbone tolerance, not a prerequisite here.
+
+## OPEN CONFLICT: the student's capacity against the fixed widths, 18 Dec
+
+Found while answering the question above, and **not resolved**. It is a
+contradiction between two things this map already asserts.
+
+    registered build   6,432 parameters, hidden_dim 16, message_dim 32,
+                       "because Ulban fixed them" (1 Dec)
+    this node          "every one of those is unchanged from the registered
+                       build"
+    amendment 1        the student must additionally read side-chain atoms
+
+So as registered, a ~6.4K-parameter student is to fit BioEmu2's all-atom score
+field over a larger input than it was sized for. That was never confronted, and
+[[a-competitive-generator-is-out-of-reach-and-the-representability-characterisation-is-not]]
+states the cost of touching it: a width rise *"is a different project, and
+reviving it would void every ablation taken at these widths, because
+ablatability at width 16 is the thing being bought."*
+
+**Why this is fatal to gate 2 if left alone, which is the part that matters.**
+A failed fit at 6.4K parameters is **uninterpretable**: "locality is
+insufficient" and "capacity is insufficient" produce the same residual. Gate 2
+reads the residual as a statement about locality, so the residual means nothing
+unless capacity is not the binding constraint.
+
+**Proposed resolution, registered as a proposal and awaiting Ulban.** Separate
+the two objects. The *rule* keeps 16/32 and every ablation taken at those
+widths stands, because the ablation programme is what those widths buy. The
+*distilled student* is a different instrument with a free width, and gate 2
+carries a mandatory **capacity control: fit at two or more widths and read the
+residual only if it is width-stable.** A residual that falls with width was
+capacity; a residual that does not was locality. Without this control gate 2
+cannot be reported either way.
+
 ## What would refute this claim
 
   * The student matches the teacher's score to within the teacher's own noise
@@ -371,7 +443,3 @@ written as chi1 recovery until it is.
 ## Supports
 
 - [[the-local-energy-build-registered-before-it-runs]]
-
-## Requires
-
-- [[an-existing-energy-already-decomposes-per-residue-and-nobody-computed-it-so-the-first-move-is-an-inference-pass-not-a-build]]
