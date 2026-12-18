@@ -46,6 +46,10 @@ bonds" -- nothing in which could see a chi1.
 
 ## The object
 
+*[Amended 18 Dec on the install findings: the representation and the `sigma`
+handling below are superseded. See "Three amendments to the object". Kept as
+written because the amendments are only legible against what they replace.]*
+
 Freeze BioEmu2. Train a scalar `E_phi` over residue `i`'s bounded
 neighbourhood to minimise
 
@@ -284,6 +288,75 @@ goes to `gpu_cuda`, `gpu_sxm` or `ext_intersect`, which are far scarcer than
 the ROCm nodes most of this project's GPU work has used. And scratch stands at
 **277 of 300 GB** after the install, leaving 23 GB: enough to run, not enough
 for a careless second toolchain plus sampling output.
+
+## GATES NARROWED, 18 Dec -- scoring and locality are the gates, sampling is downstream
+
+Ulban's decision, taken on the `Potential` finding above. The node's two
+ambitions are no longer equal.
+
+  * **Gate 1, scoring.** Does `E_phi` rank structures it did not generate --
+    decoys, designs, crystal against relaxed? This is the categorical thing a
+    sampler cannot do, it is cheap, and the incumbents are sharp: PLACER on
+    preorganisation, and `fa_dun` plus a per-residue clash count as the
+    unconditional baseline
+    ([[the-sidechain-incumbent-is-a-conditional-density-with-fifteen-years-of-data-and-the-only-clean-labels-are-decoupled-from-it]]).
+  * **Gate 2, locality.** The per-residue fit residual, read against the pose
+    noise floor and only after that floor is measured.
+  * **Downstream, and explicitly not a gate: faster-than-MD Langevin
+    sampling.** It stays the motivating application. What makes this a
+    narrowing of the gates rather than a retreat from the ambition is
+    `FKCSampler` with `weight_update="guidance"`, which already differentiates
+    a potential through the denoiser -- so reaching the sampling claim later
+    costs a wrapper around a published sampler, not a sampler.
+
+**What the narrowing forecloses, stated so it is not forgotten.** With sampling
+off the gate list, no result of this node demonstrates a barrier height or a
+transition rate, and nothing produced here may be written up as evidence of
+conformational selection over induced fit. The preorganisation claim available
+at these two gates is a **ranking** claim, and it is the dial problem in
+[[what-an-aanca-can-learn-that-a-pairformer-cannot-and-the-reverse]] that it
+has to beat, not PLACER's AUROCs alone.
+
+## Three amendments to the object, 18 Dec
+
+Raised against the install findings. `## The object` above is stale on the
+first two.
+
+1. **The student reads side-chain atoms, not C-alpha.** BioEmu2's score is a
+   vector per heavy atom (eq 3.1), so a C-alpha-only neighbourhood cannot
+   receive the supervision the teacher emits -- and side chains are the entire
+   reason for changing teacher. `k = 24` within 10 A is a *residue* graph while
+   the fit target is a 3N atom field; the two have to be reconciled before any
+   training runs, and the plain reading is that `e_i` must see residue `i`'s
+   side-chain atoms. Nothing in `localenergy.py` forbids it, but nothing in it
+   does it either.
+2. **Distil a `sigma`-conditioned energy `E_phi(x, sigma)`, not a fit at one
+   `sigma`.** `s_theta` is a family indexed by `sigma`, and the control this
+   node already registered is a ranking-versus-`sigma` sweep. Fitting at a
+   single `sigma` makes that control impossible without retraining once per
+   noise level, which the two-GPU cap will not pay for. One network taking
+   `sigma` as an input costs an embedding and turns the control into a sweep
+   over an argument.
+3. **The naming is settled: "PMF under Amber".** Ulban, 18 Dec. `p_eq` is
+   defined as explicit-solvent Amber MD with solvent marginalised out, so the
+   distilled scalar is a potential of mean force of that ensemble -- not a
+   statistical potential over the PDB. The honest name also moves the
+   comparator: the reference-state obligation in
+   [[calling-it-a-statistical-potential-dissolves-the-enthalpy-error-and-imports-the-reference-state-obligation-which-is-also-the-baseline-it-must-beat]]
+   is an obligation of *database* potentials, so "what reference state" is
+   replaced by "how faithful to Amber", and DFIRE and DOPE stop being the right
+   things to beat. Two parts of that obligation survive the rename: extensivity
+   (point 3 of "Three things this is known in advance not to fix" is untouched,
+   and anything comparing across lengths still compares `per_residue_energy`),
+   and the fact that a PMF under Amber inherits Amber's error, which a database
+   potential does not.
+
+**Open, and not decided here.** Whether the confirmatory side-chain check
+measures chi1 recovery -- Ulban's stated assumption, approved -- or rotamer
+*populations* against Dunbrack. Recovery can be correct while populations are
+wrong, and preorganisation is entirely a minor-population claim, so the
+substitution was proposed and has not been answered. The refuter below is
+written as chi1 recovery until it is.
 
 ## What would refute this claim
 
